@@ -1,156 +1,119 @@
 # AGENTS.md: Intercurso IFRN Mobile
 
-App mobile do Intercurso IFRN: jogos ao vivo, chaves, equipes e painel de gestão para monitores. Expo SDK 57
-(React Native 0.86, React 19), expo-router, TypeScript strict, TanStack Query. O backend é outro repositório
-(`intercurso-ifrn-backend`), consumido via `EXPO_PUBLIC_API_URL`. Não há banco local nem autoridade de regra de
-negócio aqui: o backend reautoriza tudo.
+App do Intercurso IFRN (campeonato entre cursos do IFRN Natal-Central): jogos ao vivo, tabela, equipes, inscrição
+e gestão para monitores. Expo SDK 57 (RN 0.86, React 19), expo-router, TypeScript strict, TanStack Query,
+Reanimated 4, Gesture Handler. Backend em `../intercurso-ifrn-backend` via `EXPO_PUBLIC_API_URL`; ele reautoriza tudo.
 
-> **Expo mudou.** Antes de usar API do Expo/expo-router, confira https://docs.expo.dev/versions/v57.0.0/. Ela prevalece sobre conhecimento prévio.
+> **Expo mudou.** Antes de usar API do Expo/expo-router, confira https://docs.expo.dev/versions/v57.0.0/.
 
-Este arquivo é o **índice**. Leia-o inteiro, depois leia **só** o documento da tarefa (seção 3). Detalhe vive em `docs/`.
-
----
-
-## 1. Economia de tokens (leia primeiro)
-
-1. **Não leia a árvore.** Fluxo: `AGENTS.md` → `docs/<categoria>/README.md` → um documento → o código.
-2. **Localize por índice, não por varredura.** Use a tabela da seção 3 e o mapa da seção 4 antes de `Glob`/`Grep`.
-3. **Grep antes de Read.** Procure o símbolo (`Grep "useSeasons"`) e leia só o trecho (`offset`/`limit`). Arquivos de tela passam de 300 linhas.
-4. **Nunca abra** (ruído, sem valor para edição):
-   - `graphify-out/graph.json`, `graphify-out/cache/`, `package-lock.json`;
-   - PNGs de `docs/` e `assets/`, exceto o da tela em implementação (mapa em `docs/reference/flows-and-screens.md`);
-   - `google-services.json`, `GoogleService-Info.plist`.
-5. **Grafo só sob demanda e filtrado:** `graphify query "<pergunta>" --graph graphify-out/graph.json`, `graphify explain "<símbolo>"`, `graphify path "<a>" "<b>"`. `GRAPH_REPORT.md` só para visão de comunidades. Fonte vence o grafo.
-6. **Reuse antes de criar:** `components/` (≈50 arquivos), `utils/` e `hooks/` já cobrem estados, formulários, overlays, permissões e erros. Procure por nome (seção 4) antes de escrever.
-7. **Edite o mínimo:** `Edit` cirúrgico, sem reler o arquivo inteiro depois; sem refatoração fora do pedido.
-8. **Tarefa de busca ampla** (“onde isso é usado em todo o app?”) → subagente `Explore`, devolve só a conclusão.
-9. **Resposta curta:** código/diff e no máximo três linhas do que ficou de fora.
+**Em andamento: Design v2** (branch `refactor/design-v2`). Toda a UI está sendo refeita do zero a partir do protótipo.
+Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2-design.md](docs/superpowers/specs/2026-12-14-design-v2-design.md).
 
 ---
 
-## 2. Regras duras
+## 1. Economia de tokens
 
-Violação reprova em review mesmo que funcione.
+1. **Escopo:** trabalhe só em `intercurso-ifrn-mobile` e `intercurso-ifrn-backend`. Não leia outras pastas de `C:\Coding\projects`.
+2. **Não varra a árvore.** Use o mapa (seção 4) e `Grep` pelo símbolo; leia só o trecho com `offset`/`limit`.
+3. **Nunca abra:** `package-lock.json`, `node_modules/`, `android/` (gerado), `google-services.json`, `GoogleService-Info.plist`, PNGs de `assets/`.
+4. **Protótipo:** artifact `78b1d5d2-9e2d-4818-9486-5837d32d5b91` (claude.ai). Arquivos de ~1 MB: baixe uma vez
+   (`read_file` com `paths`) e extraia **só a `<section id="tX|mX">` do fluxo** com script; não leia o HTML inteiro.
+   Seções: `t1`…`t9` (aluno), `m1`…`m6`, `x1`, `x2`, `android`. Resumo: `project/Resumo do projeto - Intercurso App.md`;
+   mapa tela → arquivo do backend: `project/github.md`.
+5. **Reuse antes de criar:** procure em `components/ui`, `components/motion` e `features/*/components`.
+6. **Busca ampla** ("onde isso é usado?") → subagente `Explore`, que devolve só a conclusão.
 
-### Arquitetura
-1. **Cadeia única:** `app/` (tela) → `hooks/` → `services/` → `utils/http-client.ts`. Não pule nível.
-2. **Tela/componente não importa `services/*` nem `httpClient`.** Usa hook.
-3. **`fetch()` cru é proibido.** Toda chamada passa por `httpClient` (refresh de 401 e toast de erro embutidos). Multipart já usa XHR lá dentro.
-4. **Endpoint nunca é literal fora do service** (`BASE_PATH` no topo do arquivo). Service exporta instância e não conhece React.
-5. **Query key nunca é literal:** sempre `queryKeys.*` de `utils/query-keys.ts`. Mutação invalida `queryKeys.<recurso>.all` (e recursos afetados).
-6. **Dado de API em tela = React Query.** Nada de `useEffect` + `useState` para `data/loading/error`.
-7. **Não reordene os providers de `app/_layout.tsx`.** `AuthProvider` precisa vir antes de quem usa `useAuth`.
+---
+
+## 2. Regras do Design v2 (decididas pelo usuário)
+
+1. **O protótipo é a fonte da verdade**, inclusive de regra de negócio. Front e back mudam para encaixar nele.
+   Item marcado `+ BACK` no protótipo é implementado no backend no mesmo fluxo, com testes.
+2. **Nada da UI antiga é reaproveitado** (telas, componentes, tema, toast, sheet). Infra fica: `services/`, `types/`,
+   `utils/`, `hooks/`, `QueryClient.ts`, `providers/QueryProvider.tsx`, `plugins/`.
+3. **Escala rigorosa:** valores do protótipo (px em 390×844) viram dp 1:1. Margem lateral 20, larguras flexíveis.
+4. **Todo estado do storyboard é implementado:** carregando, principal, vazio, erro, bloqueio, variantes.
+5. **Skeleton desde o início, um componente por tela** (`<tela>-skeleton.tsx`). Nunca spinner de página.
+6. **Transformação:** o que foi tocado vira o destino (linha → partida, botão → sheet) e volta ao fechar.
+   420 ms, `cubic-bezier(.2,.8,.2,1)`. Use `components/motion/morph`. Respeite "reduzir movimento".
+7. **Nunca deixe o usuário sem resposta:** toque responde em < 100 ms, mutação otimista com "enviando",
+   progresso em texto em operação longa, "Desfazer" por 5 s em vez de confirmar, segurar para o irreversível.
+   Microrrespostas sutis são permitidas; desviar do protótipo, não.
+8. **Trabalho por fluxos**, um por vez, na ordem do design (F0, 1–8, M5, M3, M4, M1, M2, M6, 9). Cada fluxo
+   termina com teste no emulador `smallphone`, PR nos dois repos e revisão do usuário antes do próximo.
+
+---
+
+## 3. Regras duras
+
+### Arquitetura e componentes
+1. **Direção única:** `app/` → `features/` → `components/` → `theme/`. Dados: feature → `hooks/` → `services/` → `utils/http-client.ts`.
+2. **`app/` é fino:** a rota só importa a tela de `features/<domínio>/screens/` e repassa params.
+3. **`components/` não importa `hooks/`, `services/` nem `features/`.** Primitivo recebe props, não busca dado.
+4. **Feature → feature só pelo `index.ts`** da outra. Peça sem domínio usada por 3+ features sobe para `components/ui`.
+5. **Variantes por prop tipada** (`variant: 'primary' | 'secondary'`); compound (`Sheet.Header`) quando as partes variam.
+6. **Um componente por arquivo**, kebab-case, export nomeado, `StyleSheet.create` no fim, ~200 linhas no máximo.
+7. **Estilo só com tokens de `@/theme`** (sem hex, sem número mágico). Texto com `Text` de `components/ui`.
+
+### Dados
+8. **Tela não importa `services/*` nem `httpClient`.** `fetch()` cru proibido. Endpoint literal só no service (`BASE_PATH`).
+9. **Query key sempre de `utils/query-keys.ts`.** Mutação invalida `queryKeys.<recurso>.all`.
+10. **Dado de API = React Query**, nunca `useEffect` + `useState`.
+11. **Campos do backend como vêm** (snake_case). Enum e rótulo de `types/enums.ts`.
+12. **Erro ao usuário:** `friendlyErrorMessage(error, 'fallback')`, nunca `error.message` cru.
 
 ### Segurança e sessão
-8. **Tokens só no SecureStore** (`utils/storage.ts` → `tokenManager`). Nunca AsyncStorage, estado persistido ou log.
-9. **Nenhum segredo ou host no código.** `EXPO_PUBLIC_*` vai para o bundle: é público.
-10. **Telas de gestão sempre dentro de `<ManagementGuard>`.** Esconder a aba não protege a rota. Guard é experiência, não segurança.
-11. **Permissão via `utils/permissions.ts`** (`isMonitorOrAbove`, `isAdmin`…), não `user.role ===` solto.
-12. **Sessão nova/encerrada limpa o cache do React Query** (`queryClient.clear()` de `@/QueryClient`). Hoje o logout não faz isso (ver docs/architecture/auth.md).
+13. **Tokens só no SecureStore** (`utils/storage.ts`). Nenhum segredo ou host no código (`EXPO_PUBLIC_*` é público).
+14. **Telas de gestão dentro do guard de gestão.** Esconder a aba não protege a rota.
+15. **Permissão via `utils/permissions.ts`**, não `user.role ===` solto. Sessão nova/encerrada limpa o cache (`queryClient.clear()`).
+16. **Não reordene os providers de `app/_layout.tsx`** (`AuthProvider` antes de quem usa `useAuth`).
 
-### Código
-13. **`any` proibido;** se inevitável, comentário com o motivo.
-14. **Campos do backend ficam como vêm** (`user_id`, `registration_end_date`). Não converter para camelCase.
-15. **Enum de domínio vem de `types/enums.ts` com o `*Label`.** Não repita rótulo em componente.
-16. **Erro exibido ao usuário:** `friendlyErrorMessage(error, 'fallback')`. Nunca `error.message` cru.
-17. **Toda tela com dados trata carregando, erro (com retry), vazio e sucesso** (`components/states/screen-states.tsx`).
-18. **Estilo só com tokens de `@/theme`** (sem hex, sem número mágico de espaçamento). Texto com `ThemedText`, não `<Text>`.
-19. **Imports com `@/…`,** nunca `../..`.
-20. **Idioma:** UI, erros e comentários em português-BR; identificadores, arquivos e commits em inglês.
-21. **Comentário explica o porquê.** Sem código comentado; `console.log` fora de produção.
-
-### Processo
-22. **Branch `feat/*`, `fix/*`, `refactor/*`, `chore/*`.** Commits em inglês, curtos (`feat: season flow`).
-23. **Antes de entregar:** `npx tsc --noEmit` e teste manual do fluxo afetado. Não existem scripts de lint/teste; relate o que realmente rodou.
-24. **Mudou rota, camada, auth, tema ou realtime?** Atualize o documento correspondente em `docs/` no mesmo commit.
-25. **Nunca edite `graphify-out/` à mão.** Após mudança grande: `graphify update .`.
+### Código e processo
+17. `any` proibido. Imports com `@/…`. 4 espaços, aspas simples.
+18. UI, erros e comentários em pt-BR; identificadores, arquivos e commits em inglês. Comentário explica o porquê.
+19. Branch `feat/*`, `fix/*`, `refactor/*`, `chore/*`; PR por fluxo. Nunca commitar em `main`.
+20. **Antes de entregar:** `npx tsc --noEmit` + rodar no emulador. Não há lint nem testes no mobile; relate o que rodou.
+21. Mudou rota, camada, auth, tema ou realtime: atualize este arquivo ou o design no mesmo commit.
 
 ---
 
-## 3. Qual documento ler para cada tarefa
-
-| Tarefa | Leia antes (e só isso) |
-| --- | --- |
-| Consumir endpoint novo | [docs/guides/add-endpoint.md](docs/guides/add-endpoint.md) |
-| Criar tela / rota | [docs/guides/add-screen.md](docs/guides/add-screen.md) + [docs/architecture/routing.md](docs/architecture/routing.md) |
-| Onde criar um arquivo / regras de import | [docs/architecture/layers.md](docs/architecture/layers.md) |
-| Login SUAP, token, refresh, visitante, logout | [docs/architecture/auth.md](docs/architecture/auth.md) |
-| Cache, query keys, erros, upload | [docs/architecture/data-and-cache.md](docs/architecture/data-and-cache.md) |
-| Partida ao vivo (SSE), push, tópicos FCM | [docs/architecture/realtime-and-push.md](docs/architecture/realtime-and-push.md) |
-| Papéis, permissões, gestão | [docs/domain/roles-and-access.md](docs/domain/roles-and-access.md) |
-| Status/ciclos de temporada, equipe, chave, partida | [docs/domain/entities-and-status.md](docs/domain/entities-and-status.md) |
-| Cores, tipografia, componentes base, acessibilidade | [docs/conventions/ui-and-theme.md](docs/conventions/ui-and-theme.md) |
-| Nomenclatura, estilo, imports, idioma | [docs/conventions/code.md](docs/conventions/code.md) |
-| Branch, commit, checagem de entrega | [docs/conventions/git.md](docs/conventions/git.md) |
-| Biblioteca disponível, env vars, scripts, config nativa | [docs/stack/README.md](docs/stack/README.md) |
-| Achar o PNG de design/rota de um fluxo | [docs/reference/flows-and-screens.md](docs/reference/flows-and-screens.md) |
-
-Índices por categoria: [docs/README.md](docs/README.md).
-
----
-
-## 4. Mapa de busca rápida
-
-Descubra o arquivo pelo assunto; não varra a pasta.
+## 4. Mapa
 
 ```text
-app/                     rotas (expo-router)           → docs/architecture/routing.md
-  _layout.tsx            providers, splash, push listeners
-  welcome.tsx            boas-vindas / visitante
-  (tabs)/_layout.tsx     tab bar (5ª aba só MONITOR/ADMIN)
-  (tabs)/(games|brackets|teams)/, profile/        público/aluno
-  (tabs)/(management*)/                           gestão (ManagementGuard)
-components/              UI por domínio: auth brackets form icons management match overlays states teams + raiz (button, icon, themed-text, list-row, filter-chips, match-card)
+app/                     rotas (expo-router), finas. _layout.tsx: providers, splash, push. +native-intent.ts: callback SUAP
+features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
+components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
+components/motion/       morph (container transform), presence…
+theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)
 hooks/                   useAuth useSeasons useModalities useTeams useBrackets useMatches useInProgressMatchActions useRealtime useUsers usePushNotificationsSetting
 services/                auth season modality team bracket match user realtime notification (*.service.ts)
 types/                   api auth enums user season modality modality-list team bracket match match-list realtime
 utils/                   http-client storage query-keys permissions api-error-message sse-client team-invite team-gender-quota modality-gender campus-label campus-time remote-document
-theme/                   colors spacing radius shadows motion typography navigation
-providers/  QueryClient.ts  plugins/
 ```
-
-### Onde está…
 
 | Assunto | Arquivo |
 | --- | --- |
-| Refresh de token, toast de erro, `ApiError` | `utils/http-client.ts`, `types/api.ts` |
-| Mensagem amigável / erros de campo | `utils/api-error-message.ts` |
-| Query keys | `utils/query-keys.ts` |
+| Refresh de token, toast de erro, `ApiError` | `utils/http-client.ts` (`setToastCallback`), `types/api.ts` |
+| Mensagem amigável | `utils/api-error-message.ts` |
 | Papéis | `utils/permissions.ts`, `types/enums.ts` (`UserRole`) |
-| Convite de equipe (link/token) | `utils/team-invite.ts`, `app/(tabs)/(teams)/join/` |
-| Cota de gênero / modalidade | `utils/team-gender-quota.ts`, `utils/modality-gender.ts` |
-| Regulamento PDF | `utils/remote-document.ts`, `app/(tabs)/profile/rules.tsx` |
-| Placar, relógio, eventos da partida | `components/match/*`, `hooks/useInProgressMatchActions.ts` |
-| Chaves (mata-mata, grupos, tabela) | `components/brackets/*`, `hooks/useBrackets.ts` |
-| Tab bar customizada | `app/(tabs)/_layout.tsx` |
-| Deep link `callback` do SUAP | `app/+native-intent.ts`, `services/auth.service.ts` |
+| Convite de equipe | `utils/team-invite.ts` |
+| Cota de gênero | `utils/team-gender-quota.ts`, `utils/modality-gender.ts` |
+| Ações da partida ao vivo | `hooks/useInProgressMatchActions.ts` |
+| SSE / realtime | `utils/sse-client.ts`, `hooks/useRealtime.ts` |
 
 ---
 
-## 5. Armadilhas conhecidas
+## 5. Armadilhas
 
 | Armadilha | O que acontece |
 | --- | --- |
-| Sem `EXPO_PUBLIC_API_URL` | Toda chamada rejeita com `MISSING_API_URL`. Copie `.env.example` e reinicie com `npx expo start -c` |
-| Push no Expo Go | Não funciona; exige dev build (`npm run android` / `ios`) |
+| Sem `EXPO_PUBLIC_API_URL` | Toda chamada rejeita com `MISSING_API_URL`. Copie `.env.example`, reinicie com `npx expo start -c` |
+| Push no Expo Go | Não funciona; exige dev build (`npm run android`) |
 | Rota `callback` | Interceptada em `+native-intent.ts`; não crie tela com esse nome |
-| Rota de gestão sem `ManagementGuard` | Qualquer usuário que chegue por deep link vê a tela |
-| `httpClient.get` | Sempre `skipToast`; sucesso só vira toast em métodos não-GET |
+| `httpClient.get` | Sempre `skipToast`; toast de sucesso só em não-GET |
 | Multipart (PDF, foto) | Passa por XHR (`sendFormData`); não troque por `expo/fetch` |
-| `queryKeys.matches.list` | A query é infinita e é atualizada por `setQueriesData` em `useRealtime`; mudar o formato quebra o realtime |
-| Navegação dinâmica | Fora dos tipos gerados, o padrão do repo é `router.push(\`/x/${id}\` as never)` |
-| Logout | Não limpa o cache do React Query hoje |
-| Grafo `graphify-out/` | Pode estar defasado (compare `git rev-parse HEAD` com o commit do relatório) |
+| `queryKeys.matches.list` | Query infinita atualizada por `setQueriesData` em `useRealtime`; mudar o formato quebra o realtime |
+| Navegação dinâmica | Fora dos tipos gerados: `router.push(\`/x/${id}\` as never)` |
+| Logout | Ainda não limpa o cache do React Query |
 
----
-
-## 6. Protocolo de trabalho
-
-1. **Localize antes de editar** (seções 3 e 4). Um documento, não todos.
-2. **Verifique se já existe** componente, util ou hook equivalente.
-3. **Siga o arquivo vizinho:** o padrão local vence o geral (4 espaços, aspas simples, `export function`, estilos em `StyleSheet.create` no fim).
-4. **Mudança de domínio começa pela fonte única:** enum em `types/enums.ts`, contrato em `types/<recurso>.ts`, endpoint no service, chave em `query-keys.ts`.
-5. **Valide:** `npx tsc --noEmit` + teste manual. Relate a saída real; se falhar, diga que falhou.
-6. **Atualize `docs/`** afetado e, se a mudança for grande, o grafo.
-
-Se uma instrução do usuário conflita com uma regra deste arquivo, aponte o conflito em uma frase e siga a instrução do usuário.
+Se uma instrução do usuário conflitar com uma regra daqui, aponte o conflito em uma frase e siga o usuário.
