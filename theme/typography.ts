@@ -41,6 +41,7 @@ export const textStyles = {
     bodyRegular: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21 },
     callout: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 19 },
     calloutStrong: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 19 },
+    calloutRegular: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19 },
     subtitle: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
     subtitleStrong: { fontFamily: fontFamily.bold, fontSize: 13, lineHeight: 18 },
     footnote: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19 },

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Pressable, Text } from '@/components/ui';
 import { colors, radius, sizes, spacing } from '@/theme';
 
@@ -13,11 +13,12 @@ const TRACK_PADDING = 3;
 type MatchTabsProps = {
     value: MatchTab;
     onChange: (tab: MatchTab) => void;
+    style?: StyleProp<ViewStyle>;
 };
 
-export function MatchTabs({ value, onChange }: MatchTabsProps) {
+export function MatchTabs({ value, onChange, style }: MatchTabsProps) {
     return (
-        <View style={styles.track} accessibilityRole="tablist">
+        <View style={[styles.track, style]} accessibilityRole="tablist">
             {TABS.map((tab) => {
                 const selected = tab.value === value;
                 return (

@@ -1,25 +1,20 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { spacing } from '@/theme';
 import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
-import { CrowdedNotice } from '../../components/crowded-notice';
 import { LiveFailedBanner } from '../../components/live-failed-banner';
-import { LiveHero } from '../../components/live-hero';
 import { LiveToast } from '../../components/live-toast';
 import { MatchHero, type MatchHeroData } from '../../components/match-hero';
-import { MatchTabs, type MatchTab } from '../../components/match-tabs';
 import { MatchTopBar } from '../../components/match-top-bar';
 import { SHARE_FOOTER_SPACE, ShareFooter } from '../../components/share-footer';
 import { useCloseMatch } from '../../hooks/use-close-match';
 import { useLiveMatch } from '../../hooks/use-live-match';
-import { livePause } from '../../live-timeline';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
-import { LiveEventsSection } from './live-events-section';
-import { LiveRostersSection } from './live-rosters-section';
+import { LiveBody } from './live-body';
+import { LiveTop } from './live-top';
 import { MatchFacts } from './match-facts';
 import { MatchSkeleton } from './match-skeleton';
 import { RostersSection } from './rosters-section';
@@ -28,7 +23,6 @@ import { RostersSection } from './rosters-section';
 export function MatchScreen({ matchId }: { matchId: string }) {
     const { match, error, refetch, state, reconnectedAt, retry, bump, flashId, toast, annulled, watchedLive } =
         useLiveMatch(matchId);
-    const [tab, setTab] = useState<MatchTab>('events');
     const close = useCloseMatch(matchId);
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
@@ -58,13 +52,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
             <MatchTopBar onBack={close} onShare={share} onNotify={live ? later : undefined} />
             {live && channel === 'failed' && <LiveFailedBanner onRetry={retry} />}
             {hero && live ? (
-                <LiveHero
-                    match={hero}
-                    state={channel}
-                    pause={livePause(hero.clock_running, match?.timeline ?? [])}
-                    bump={bump}
-                    reconnectedAt={reconnectedAt}
-                />
+                <LiveTop hero={hero} match={match} state={channel} bump={bump} reconnectedAt={reconnectedAt} />
             ) : hero ? (
                 <MatchHero match={hero} offline={offline} />
             ) : null}
@@ -83,15 +71,14 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                     {match.status === 'SCHEDULED' ? (
                         <RostersSection match={match} />
                     ) : live || watchedLive ? (
-                        <>
-                            <MatchTabs value={tab} onChange={setTab} />
-                            {live && channel === 'crowded' && <CrowdedNotice onLogin={later} />}
-                            {tab === 'rosters' ? (
-                                <LiveRostersSection match={match} annulled={annulled} />
-                            ) : (
-                                <LiveEventsSection match={match} annulled={annulled} flashId={flashId} />
-                            )}
-                        </>
+                        <LiveBody
+                            match={match}
+                            state={channel}
+                            live={live}
+                            annulled={annulled}
+                            flashId={flashId}
+                            onLogin={later}
+                        />
                     ) : match.modality_configuration?.score_type === 'GOALS' ? (
                         <GoalsSection match={match} />
                     ) : null}

@@ -14,6 +14,7 @@ const CARD = { width: 10, height: 14 };
 const FLASH_IN_MS = 150;
 const FLASH_OUT_MS = 1200;
 const AXIS_WIDTH = 1;
+const POINT_DOT = 7;
 
 type LiveTimelineRowProps = {
     event: LiveEvent;
@@ -23,10 +24,15 @@ type LiveTimelineRowProps = {
 };
 
 function eventSubtitle(event: LiveEvent): string {
-    if (event.annulled) return event.event_type === 'GOAL' ? 'Gol anulado' : 'Lance anulado';
+    if (event.annulled) {
+        if (event.event_type === 'GOAL') return 'Gol anulado';
+        return event.event_type === 'POINT' ? 'Ponto anulado' : 'Lance anulado';
+    }
     switch (event.event_type) {
         case 'GOAL':
             return `Gol, ${event.after}`;
+        case 'POINT':
+            return `Ponto, ${event.after}`;
         case 'PENALTY_GOAL':
             return `Pênalti convertido, ${event.after}`;
         case 'PENALTY_MISS':
@@ -46,7 +52,7 @@ function EventGlyph({ event }: { event: LiveEvent }) {
     if (event.event_type === 'CARD_YELLOW' || event.event_type === 'CARD_RED') {
         return <View style={[styles.card, event.event_type === 'CARD_RED' ? styles.red : styles.yellow]} />;
     }
-    const icon = event.event_type === 'PENALTY_MISS' ? 'close' : 'sports_soccer';
+    const icon = event.event_type === 'PENALTY_MISS' ? 'close' : event.event_type === 'POINT' ? 'sports_volleyball' : 'sports_soccer';
     return <Icon name={icon} size={GOAL_ICON} color={event.annulled ? colors.textDisabled : colors.text} />;
 }
 
@@ -93,11 +99,16 @@ export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimeline
             {side === 'left' ? text : <View style={styles.text} />}
             {side === 'left' ? glyph : empty}
             <View style={styles.minuteColumn}>
-                <Animated.View style={[styles.minute, minuteStyle]}>
-                    <Text variant="subtitleStrong" color="textMuted" tabular align="center">
-                        {eventMinute(event.clock_seconds)}
-                    </Text>
-                </Animated.View>
+                {/* Vôlei não tem relógio: no lugar do minuto, um ponto no eixo. */}
+                {event.event_type === 'POINT' ? (
+                    <View style={styles.pointDot} />
+                ) : (
+                    <Animated.View style={[styles.minute, minuteStyle]}>
+                        <Text variant="subtitleStrong" color="textMuted" tabular align="center">
+                            {eventMinute(event.clock_seconds)}
+                        </Text>
+                    </Animated.View>
+                )}
             </View>
             {side === 'right' ? glyph : empty}
             {side === 'right' ? text : <View style={styles.text} />}
@@ -145,6 +156,12 @@ const styles = StyleSheet.create({
     minute: {
         minWidth: MINUTE_MIN_WIDTH,
         paddingVertical: spacing.s2,
+    },
+    pointDot: {
+        width: POINT_DOT,
+        height: POINT_DOT,
+        borderRadius: POINT_DOT / 2,
+        backgroundColor: colors.textDisabled,
     },
     card: {
         width: CARD.width,
