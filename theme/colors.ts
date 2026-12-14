@@ -34,6 +34,8 @@ export const colors = {
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',
+    // Cartão amarelo nos lances: mesma cor do monitor, mas é outro significado.
+    cardYellow: '#f5c84b',
     dangerButton: '#c42b22',
     onDanger: '#ffffff',
     dangerText: '#ff8a80',

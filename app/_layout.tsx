@@ -123,6 +123,8 @@ function RootNavigator() {
     return (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" />
+            {/* Sem animação do router: quem anima é a linha que cresce até virar a partida (Morph). */}
+            <Stack.Screen name="match/[id]" options={{ animation: 'none' }} />
         </Stack>
     );
 }
