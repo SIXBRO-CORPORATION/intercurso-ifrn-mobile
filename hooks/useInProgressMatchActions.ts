@@ -16,8 +16,9 @@ import {
 import { useToast } from '@/providers/ToastProvider';
 import type { MatchPublicResponse } from '@/types/match';
 import { friendlyErrorMessage } from '@/utils/api-error-message';
-import type { BottomSheetHandle } from '@/components/overlays/bottom-sheet';
-import { eventDeletionPreview } from '@/components/match/match-helpers';
+// O sheet de encerrar é controlado pela tela; o hook só precisa abrir e fechar.
+type SheetControls = { present: () => void; dismiss: () => void };
+import { eventDeletionPreview } from '@/utils/match-events';
 
 type PendingAction = 'endPeriod' | 'endSet' | 'endPenaltyShootout' | 'startPenaltyShootout' | null;
 
@@ -49,7 +50,7 @@ export function useInProgressMatchActions(match: MatchPublicResponse) {
 
     const [undoConfirmOpen, setUndoConfirmOpen] = useState(false);
     const [selectedTeamId, setSelectedTeamId] = useState(match.team1.team_id);
-    const finishSheetRef = useRef<BottomSheetHandle>(null);
+    const finishSheetRef = useRef<SheetControls>(null);
 
     const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
