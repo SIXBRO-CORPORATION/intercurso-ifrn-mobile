@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { Share, StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Screen } from '@/components/ui';
-import { useMatchDetails } from '@/hooks/useMatches';
-import { useMatchLive } from '@/hooks/useRealtime';
 import { sizes, spacing } from '@/theme';
 import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
 import { MatchHero, type MatchHeroData } from '../../components/match-hero';
 import { MatchTopBar } from '../../components/match-top-bar';
 import { useCloseMatch } from '../../hooks/use-close-match';
+import { useLiveMatch } from '../../hooks/use-live-match';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
@@ -17,8 +16,7 @@ import { RostersSection } from './rosters-section';
 
 // 1.4 Partida: um jogo, quando, onde e quem. O topo vem da linha tocada; o resto espera o GET.
 export function MatchScreen({ matchId }: { matchId: string }) {
-    const { data: match, error, refetch } = useMatchDetails(matchId);
-    useMatchLive(match?.status === 'IN_PROGRESS' ? matchId : undefined);
+    const { match, error, refetch } = useLiveMatch(matchId);
     const close = useCloseMatch(matchId);
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);

@@ -30,6 +30,17 @@ export interface RealtimeMatchEventPayload {
     match: MatchPublicResponse | null;
 }
 
+// Estado do canal de uma partida como a tela mostra. 'crowded': o backend recusou o canal (limite por IP);
+// a partida é consultada a cada 15 s. 'closed': sem canal (partida fora de andamento ou encerrada).
+export type LiveChannelState = 'connecting' | 'open' | 'reconnecting' | 'failed' | 'crowded' | 'closed';
+
+// 'sync': a partida mudou na consulta da reconexão. 'poll': mudou na consulta periódica da rede cheia.
+export type LiveMatchChange = {
+    event: RealtimeMatchEventType | 'sync' | 'poll';
+    next: MatchPublicResponse;
+    previous: MatchPublicResponse | undefined;
+};
+
 export type RealtimeConnectionStatus =
     | 'idle'
     | 'connecting'
