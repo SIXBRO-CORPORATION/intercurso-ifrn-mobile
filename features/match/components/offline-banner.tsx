@@ -10,11 +10,9 @@ const BANNER_ICON = 18;
 
 type OfflineBannerProps = {
     notice: ConnectionNotice;
-    // Momento dos dados que estão na tela (dataUpdatedAt do React Query).
     updatedAt: number;
 };
 
-// Sem rede: diz de quando são os dados. Depois de reconectar ou atualizar: "Atualizado agora" por 2 s.
 export function OfflineBanner({ notice, updatedAt }: OfflineBannerProps) {
     if (!notice) return null;
     const offline = notice === 'offline';

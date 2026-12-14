@@ -32,6 +32,8 @@ Decisões que não cabem como regra no `AGENTS.md`, ou que explicam o porquê de
 | 2026-12-14 | **As telas do protótipo são a fonte da verdade.** A aba `ds` resume os tokens; se divergir das telas, valem as telas. |
 | 2026-12-14 | O usuário troca de sessão para o contexto não crescer: este arquivo é a passagem. |
 | 2026-12-14 | "Deixa que eu testo": o Claude verifica só por código (tsc, testes do backend, revisão). Emulador, dev build e backend local são do usuário. |
+| 2026-12-14 | Sem comentários no código; os existentes foram removidos (AGENTS.md, regra 19). |
+| 2026-12-14 | Um componente por arquivo, sem exceção: nunca mais de uma função de renderização no mesmo arquivo (AGENTS.md, regra 6). |
 
 Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a próxima ação é do usuário, terminar com uma pergunta só.
 
@@ -91,7 +93,6 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - "AGORA" fica antes do primeiro jogo agendado (os ao vivo ficam acima): conferir com o protótipo;
   - semana com mais de 100 jogos é cortada (`RANGE_PAGE_SIZE`);
   - `today` é calculado uma vez: com o app aberto na virada do dia, "Hoje" fica velho;
-  - mais de um componente por arquivo em `match-row`, `games-empty` (`PillButton`) e `match-screen` (`ShareFooter`);
   - números soltos (`paddingVertical: 1` no elenco, `opacity: 0.9`, `EMPTY_TOP`, `BANNER_HEIGHT`, `CAPTAIN_PADDING`);
   - nome longo da temporada pode empurrar o botão de perfil no cabeçalho do Início;
   - "Adversário sai da fase de grupos" também aparece quando a vaga vem de uma semifinal;

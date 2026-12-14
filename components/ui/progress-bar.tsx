@@ -4,13 +4,11 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { colors, motion, type ColorToken } from '@/theme';
 
 type ProgressBarProps = {
-    // 0..1
     value: number;
     tone?: ColorToken;
     height?: number;
 };
 
-// Progresso coletivo (vagas, doações): a barra anda, não salta.
 export function ProgressBar({ value, tone = 'live', height = 6 }: ProgressBarProps) {
     const progress = useSharedValue(clamp(value));
 

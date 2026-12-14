@@ -16,7 +16,6 @@ function deadlineText(endDate: string): string {
     return `Até ${formatDayMonth(endDate)} (${tail})`;
 }
 
-// Quanto do prazo já passou, de 0 a 1.
 function elapsed(start: string | null | undefined, end: string, now = Date.now()): number {
     const from = start ? new Date(start).getTime() : now;
     const to = new Date(end).getTime();
@@ -24,7 +23,6 @@ function elapsed(start: string | null | undefined, end: string, now = Date.now()
     return Math.min(1, Math.max(0, (now - from) / (to - from)));
 }
 
-// REGISTRATION_OPEN: o Início vira um convite para jogar. REGISTRATION_CLOSED: o mesmo layout, sem o convite.
 export function RegistrationSection({ season }: { season: SeasonSummary }) {
     const open = season.status === 'REGISTRATION_OPEN';
     const end = season.registration_end_date;
@@ -45,7 +43,6 @@ export function RegistrationSection({ season }: { season: SeasonSummary }) {
                 <Button
                     label="Inscrever minha equipe"
                     variant="live"
-                    // O fluxo de inscrição (Fluxos 3 e 6) ainda não existe: por enquanto leva para Você.
                     onPress={() => router.navigate('/you' as never)}
                     style={styles.cta}
                 />

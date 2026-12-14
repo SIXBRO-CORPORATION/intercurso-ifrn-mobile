@@ -20,7 +20,6 @@ function pillFor(state: LiveChannelState, updated: boolean): { icon: IconName; l
     return null;
 }
 
-// O que o canal está fazendo, embaixo do relógio. Some quando está tudo normal.
 export function LiveStatusPill({ state, reconnectedAt }: LiveStatusPillProps) {
     const [updated, setUpdated] = useState(false);
 

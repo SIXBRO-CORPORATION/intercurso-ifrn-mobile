@@ -16,7 +16,6 @@ type ActivityIconProps = {
     color?: string;
 };
 
-// Indicador pequeno, só dentro de botão ou linha. Página carregando usa skeleton, nunca isto.
 export function ActivityIcon({ size = sizes.iconSmall, color = colors.text }: ActivityIconProps) {
     const reducedMotion = useReducedMotion();
     const rotation = useSharedValue(0);

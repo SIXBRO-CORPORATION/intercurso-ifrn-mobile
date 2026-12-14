@@ -1,7 +1,6 @@
 import type { MatchStatus, MatchCategory, MatchType } from './enums';
 import type { MatchTeamResponse } from './match';
 
-
 export interface MatchListItemResponse {
     match_id: string;
     bracket_id: string;

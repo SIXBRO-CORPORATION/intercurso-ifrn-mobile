@@ -13,8 +13,6 @@ type LiveClockLineProps = {
     pause: LivePause;
 };
 
-// Ponto do canal + relógio. Verde só com o relógio correndo e o canal vivo (ou a consulta de 15 s);
-// canal caído congela no último valor confirmado e tudo fica cinza.
 export function LiveClockLine({ state, period, clockSeconds, pause }: LiveClockLineProps) {
     const alive = state === 'open' || state === 'crowded';
     const clock = useLiveClock(clockSeconds, alive && pause === null);

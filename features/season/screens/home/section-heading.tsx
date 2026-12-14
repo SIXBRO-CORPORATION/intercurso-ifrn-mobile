@@ -4,7 +4,6 @@ import { colors, sizes, spacing } from '@/theme';
 
 type SectionHeadingProps = {
     title: string;
-    // "Ao vivo" ganha o ponto verde (cinza quando está sem conexão).
     dot?: 'live' | 'off';
     link?: { label: string; onPress: () => void };
     spacingTop?: 'sm' | 'md' | 'lg';
@@ -57,7 +56,6 @@ const styles = StyleSheet.create({
         height: sizes.liveDot,
         borderRadius: sizes.liveDot / 2,
     },
-    // O halo ocupa 4 dp em volta do ponto sem empurrar o título (margem negativa).
     halo: {
         margin: -HALO,
         padding: HALO,

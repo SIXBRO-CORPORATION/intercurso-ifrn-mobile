@@ -5,10 +5,8 @@ import { matchHref, type OpenMatch } from '../match-morph';
 import { rememberMatchOrigin } from '../match-preview-store';
 import { MatchPreview } from '../screens/match/match-preview';
 
-// Linha → partida: a linha cresce até virar a tela (container transform) e a rota troca por baixo.
 export function useOpenMatch(): OpenMatch {
     const { expand } = useMorph();
-    // Toque duplo não abre duas partidas.
     const opening = useRef(false);
 
     return useCallback(

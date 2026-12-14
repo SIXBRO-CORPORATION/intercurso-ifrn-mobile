@@ -11,7 +11,6 @@ type LiveScoreProps = {
     onIncrease?: () => void;
 };
 
-// Gol via SSE: o número sobe com um tique de 180 ms em vez de só trocar.
 export function LiveScore({ value, onIncrease }: LiveScoreProps) {
     const previous = useRef(value);
     const offset = useSharedValue(0);

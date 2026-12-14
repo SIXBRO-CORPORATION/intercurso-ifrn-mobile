@@ -16,7 +16,6 @@ type LiveRostersSectionProps = {
     annulled: MatchTimelineEventResponse[];
 };
 
-// 2.2 Elencos: quem está em quadra e quem já marcou. Só nome e papel, nunca matrícula.
 export function LiveRostersSection({ match, annulled }: LiveRostersSectionProps) {
     const [side, setSide] = useState<1 | 2>(1);
     const stats = playerLiveStats(withRunningScore(match.timeline, annulled, match.team1?.team_id));

@@ -19,24 +19,20 @@ import { MatchFacts } from './match-facts';
 import { MatchSkeleton } from './match-skeleton';
 import { RostersSection } from './rosters-section';
 
-// 1.4 Partida e 2 Ao vivo: um jogo, quando, onde e quem. O topo vem da linha tocada; o resto espera o GET.
 export function MatchScreen({ matchId }: { matchId: string }) {
     const { match, error, refetch, state, reconnectedAt, retry, bump, flashId, toast, annulled, watchedLive } =
         useLiveMatch(matchId);
     const close = useCloseMatch(matchId);
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
-    // A resposta da partida não traz o grupo; ele continua vindo da linha.
     const hero: MatchHeroData | undefined = match ? { ...preview, ...match, group_name: preview?.group_name } : preview;
     const live = hero?.status === 'IN_PROGRESS';
     const finished = match?.status === 'FINISHED';
-    // Antes do GET o canal nem começou; para quem olha, já está conectando.
     const channel = live && state === 'closed' ? 'connecting' : state;
 
     const share = () => {
         if (hero) Share.share({ message: matchShareText(hero) }).catch(() => undefined);
     };
-    // "Me avise", o sino e o SUAP são dos Fluxos 3 e 8; até lá, levam para Você.
     const later = () => router.navigate('/you' as never);
 
     return (

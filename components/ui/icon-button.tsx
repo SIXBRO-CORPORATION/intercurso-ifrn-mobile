@@ -12,7 +12,6 @@ type IconButtonProps = {
     size?: number;
 };
 
-// Alvo de toque sempre ≥ 44 dp, mesmo quando o círculo visível é menor.
 const HIT_SLOP = (sizes.hit - sizes.iconButton) / 2;
 
 export function IconButton({ icon, onPress, accessibilityLabel, tone = 'plain', color = 'text', size = sizes.icon }: IconButtonProps) {

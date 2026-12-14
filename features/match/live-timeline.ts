@@ -1,8 +1,6 @@
 import type { EventType } from '@/types/enums';
 import type { MatchTimelineEventResponse } from '@/types/match';
 
-// Um lance da linha do tempo com o que a tela precisa e o backend não manda pronto.
-// after: placar logo depois do lance ("2 x 1"), só em gol, ponto e pênalti. period: tempo (futsal) ou set (vôlei).
 export type LiveEvent = MatchTimelineEventResponse & {
     after: string | null;
     annulled: boolean;
@@ -11,7 +9,6 @@ export type LiveEvent = MatchTimelineEventResponse & {
 
 const SCORING: ReadonlySet<EventType> = new Set<EventType>(['GOAL', 'POINT']);
 const PENALTY: ReadonlySet<EventType> = new Set<EventType>(['PENALTY_GOAL', 'PENALTY_MISS']);
-// O período/set só vira depois do evento que o fecha: o lance de fim ainda pertence a ele.
 const CLOSES_PERIOD: ReadonlySet<EventType> = new Set<EventType>(['PERIOD_END', 'SET_END']);
 
 function chronological(a: MatchTimelineEventResponse, b: MatchTimelineEventResponse): number {
@@ -33,8 +30,6 @@ export function removedEvents(
     return newEvents(next, previous);
 }
 
-// Ordem cronológica com placar corrido. Anulados entram no lugar em que aconteceram, sem contar no placar.
-// Placar de vôlei zera a cada set; o de pênaltis é separado do placar do jogo.
 export function withRunningScore(
     timeline: MatchTimelineEventResponse[],
     annulled: MatchTimelineEventResponse[],
@@ -59,7 +54,6 @@ export function withRunningScore(
             after = `${penalties[0]} x ${penalties[1]}`;
         }
 
-        // Fim de tempo leva o placar do momento: vira o cabeçalho "Intervalo, 1 x 1".
         if (CLOSES_PERIOD.has(event.event_type)) after = `${score[0]} x ${score[1]}`;
         const live: LiveEvent = { ...event, after, annulled: isAnnulled, period };
         if (CLOSES_PERIOD.has(event.event_type) && !isAnnulled) {
@@ -72,7 +66,6 @@ export function withRunningScore(
 
 export type LivePause = 'interval' | 'paused' | null;
 
-// Relógio parado logo depois de um fim de tempo é intervalo; parado no meio do tempo é pausa.
 export function livePause(clockRunning: boolean, timeline: MatchTimelineEventResponse[]): LivePause {
     if (clockRunning) return null;
     const last = [...timeline].sort(chronological).pop();

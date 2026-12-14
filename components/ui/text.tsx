@@ -5,7 +5,6 @@ type TextProps = Omit<NativeTextProps, 'style'> & {
     variant?: TextVariant;
     color?: ColorToken;
     align?: TextStyle['textAlign'];
-    // Números que mudam (placar, relógio, contagem) não podem "pular" de largura.
     tabular?: boolean;
     style?: StyleProp<TextStyle>;
 };

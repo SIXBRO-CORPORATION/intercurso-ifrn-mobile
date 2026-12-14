@@ -9,7 +9,6 @@ type ListRowProps = {
     title: string;
     subtitle?: string;
     subtitleColor?: ColorToken;
-    // Ícone ou avatar à esquerda, numa coluna de 40 para os títulos alinharem entre linhas.
     icon?: IconName;
     leading?: ReactNode;
     trailing?: ReactNode | 'chevron';

@@ -12,7 +12,6 @@ export type LiveToastData = {
     icon?: IconName;
     title?: string;
     text: string;
-    // light: o apito final, em branco.
     tone: 'live' | 'neutral' | 'light';
 };
 
@@ -45,9 +44,6 @@ function annulledText(match: MatchPublicResponse, event: MatchTimelineEventRespo
     return `Cartão de ${name} anulado`;
 }
 
-// A partida ao vivo como a tela mostra: dados, canal e as microrrespostas de cada lance
-// (placar que cresce, lance destacado, aviso no topo). Lances anulados ficam na memória da tela:
-// o backend apaga o evento, mas quem viu o gol precisa entender por que o placar voltou.
 export function useLiveMatch(matchId: string) {
     const { data: match, error, refetch } = useMatchDetails(matchId);
     const [annulled, setAnnulled] = useState<MatchTimelineEventResponse[]>([]);
@@ -91,7 +87,6 @@ export function useLiveMatch(matchId: string) {
             }
             if (added.length === 0) return;
 
-            // Na volta da conexão, tudo o que aconteceu fora entra junto e sem festa.
             if (event === 'sync') {
                 const count = added.filter((e) => FLASHED.has(e.event_type)).length;
                 if (count > 0) {
@@ -118,7 +113,6 @@ export function useLiveMatch(matchId: string) {
         [later, showToast]
     );
 
-    // Quem viu o jogo ao vivo nesta tela continua com a linha do tempo ao vivo depois do apito.
     const [watchedLive, setWatchedLive] = useState(false);
     useEffect(() => {
         if (match?.status === 'IN_PROGRESS') setWatchedLive(true);

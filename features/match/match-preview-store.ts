@@ -2,8 +2,6 @@ import type { MatchHeroData } from './components/match-hero';
 
 type MatchOrigin = { preview: MatchHeroData; morphId: string };
 
-// A linha tocada entrega o que já sabe para a tela da partida (o topo aparece antes do GET)
-// e de onde ela saiu (o voltar encolhe até a mesma linha).
 const origins = new Map<string, MatchOrigin>();
 
 export function rememberMatchOrigin(matchId: string, origin: MatchOrigin) {

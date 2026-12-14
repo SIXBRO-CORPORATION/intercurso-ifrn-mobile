@@ -3,7 +3,6 @@ import { TabBar, type TabBarItem } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { isMonitorOrAbove } from '@/utils/permissions';
 
-// Aluno/visitante: Início · Jogos · Tabela · Você. Monitor: Hoje · Inscrições · Chaves · Temporada.
 export const STUDENT_TABS: TabBarItem[] = [
     { key: 'home', label: 'Início', icon: 'home' },
     { key: 'games', label: 'Jogos', icon: 'calendar_month' },

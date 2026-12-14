@@ -4,7 +4,6 @@ import { TeamMark } from '@/features/match';
 import { colors, spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 
-// "3 x 1 na final", vôlei "2 sets a 1", decidida nos pênaltis "2 x 2 (4 x 3 nos pênaltis)".
 function finalResult(final: MatchListItemResponse, winnerIsTeam1: boolean): string {
     const [winner, loser] = winnerIsTeam1 ? [final.team1, final.team2] : [final.team2, final.team1];
     if (!winner || !loser) return '';

@@ -11,7 +11,6 @@ const ICON_COLUMN = 24;
 const GOAL_ICON = 18;
 const CARD = { width: 10, height: 14 };
 
-// Lances de jogos com gols: gols e cartões, do mais recente para o mais antigo. Sem gols, diz isso.
 export function GoalsSection({ match }: { match: MatchPublicResponse }) {
     const teams = new Map<string | null | undefined, string | undefined>([
         [match.team1?.team_id, match.team1?.name],

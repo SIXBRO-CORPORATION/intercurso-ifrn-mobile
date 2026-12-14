@@ -14,7 +14,6 @@ type NoticeProps = {
     action?: { label: string; onPress: () => void };
 };
 
-// Alerta limpo: card neutro, cor só no ícone e no rótulo curto. Todo bloqueio leva uma saída (action).
 const toneMap: Record<NoticeTone, { color: ColorToken; icon: IconName }> = {
     warning: { color: 'monitor', icon: 'warning' },
     monitor: { color: 'monitor', icon: 'info' },

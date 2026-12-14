@@ -15,7 +15,6 @@ const GLOW_MS = 1000;
 
 type LiveMatchCardProps = {
     match: MatchListItemResponse;
-    // Sem sinal nada pode parecer ao vivo: relógio vira "Pausado" e o verde sai.
     offline: boolean;
     onPress: OpenMatch;
 };

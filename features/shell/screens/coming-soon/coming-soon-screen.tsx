@@ -4,7 +4,6 @@ type ComingSoonScreenProps = {
     title: string;
 };
 
-// Placeholder das rotas que ainda não foram refeitas no Design v2.
 export function ComingSoonScreen({ title }: ComingSoonScreenProps) {
     return (
         <Screen>

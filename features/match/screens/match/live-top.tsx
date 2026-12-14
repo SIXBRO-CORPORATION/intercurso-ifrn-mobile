@@ -22,7 +22,6 @@ function penaltyGoals(match: MatchPublicResponse, side: 'team1' | 'team2'): numb
     return match[side]?.penalty_score ?? match.penalty_shootout?.[side]?.filter((kick) => kick.result === 'GOAL').length ?? 0;
 }
 
-// Escolhe o topo ao vivo: relógio (futsal, handebol), sets (vôlei), pênaltis ou o apito final.
 export function LiveTop({ hero, match, state, bump, reconnectedAt }: LiveTopProps) {
     const finished = match?.status === 'FINISHED';
     const volley = match?.modality_configuration?.score_type === 'SETS';

@@ -4,9 +4,7 @@ import { colors, sizes } from '@/theme';
 import { teamInitials } from '@/utils/team-initials';
 
 type TeamMarkProps = {
-    // null = adversário ainda não definido: lugar tracejado, nunca erro.
     name: string | null;
-    // small 26 (card ao vivo), medium 36 (campeões), live 56 (topo ao vivo), large 64 (topo da partida).
     size?: 'small' | 'medium' | 'live' | 'large';
     dimmed?: boolean;
 };

@@ -11,7 +11,6 @@ type ChipProps = {
     icon?: IconName;
 };
 
-// Filtro: responde na hora (troca de cor sem esperar o dado); só o conteúdo abaixo vira skeleton.
 export function Chip({ label, selected, onPress, icon }: ChipProps) {
     const fg = selected ? colors.onLight : colors.text;
 

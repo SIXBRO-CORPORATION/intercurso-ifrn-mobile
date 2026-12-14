@@ -13,7 +13,6 @@ const ROWS = [
     [160, 130],
 ];
 
-// Trocar de dia refaz só isto: faixa e filtros continuam de verdade em cima.
 export function GamesSkeleton() {
     return (
         <Skeleton.Group>

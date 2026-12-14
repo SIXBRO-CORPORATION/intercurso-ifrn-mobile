@@ -220,7 +220,6 @@ export function useDeleteMatchEvent() {
 
 const RANGE_PAGE_SIZE = 100;
 
-// Um dia ou uma semana de jogos numa página só: a tela agrupa e filtra no aparelho.
 export function useMatchesInRange(filters: MatchListFilters, enabled = true) {
     return useQuery({
         queryKey: queryKeys.matches.range(filters),
@@ -229,7 +228,6 @@ export function useMatchesInRange(filters: MatchListFilters, enabled = true) {
     });
 }
 
-// Primeiro jogo a partir de `after` (a lista do servidor já vem em ordem cronológica).
 export function useNextMatch(seasonId: string | undefined, after: string, modalityId?: string, enabled = true) {
     const filters: MatchListFilters = { seasonId: seasonId ?? '', dateFrom: after, modalityId };
     return useQuery({
@@ -244,7 +242,6 @@ export function useSeasonFinals(seasonId: string | undefined) {
     return useMatchesInRange({ seasonId: seasonId ?? '', matchType: 'FINAL', status: 'FINISHED' }, !!seasonId);
 }
 
-// "42 jogos em 3 semanas": quantos jogos terminaram e quando foi o primeiro (a lista vem em ordem cronológica).
 export function useSeasonMatchStats(seasonId: string | undefined) {
     const filters: MatchListFilters = { seasonId: seasonId ?? '', status: 'FINISHED' };
     return useQuery({

@@ -20,21 +20,17 @@ import { ModalityChips } from './modality-chips';
 import { useDaySwipe } from './use-day-swipe';
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
-// Quanto de lista fica acima de "Agora" ao abrir: dá para ver o que acabou de acontecer.
 const NOW_CONTEXT = 120;
 
-// 1.3 Jogos: achar qualquer jogo por dia e modalidade.
 export function GamesScreen({ initialDay }: { initialDay?: DayKey }) {
     const insets = useSafeAreaInsets();
     const seasonId = useActiveSeason().data?.season_id ?? '';
     const today = useMemo(() => campusToday(), []);
     const [selected, setSelected] = useState<DayKey>(initialDay && DAY_KEY.test(initialDay) ? initialDay : today);
-    // O filtro é lembrado entre os dias.
     const [modalityId, setModalityId] = useState<string | null>(null);
     const scrollRef = useRef<ScrollView>(null);
     const scrolledToNow = useRef(false);
 
-    // "Ver todos de <dia>" no Início: aplica e limpa o parâmetro, para o mesmo botão funcionar de novo.
     useEffect(() => {
         if (!initialDay) return;
         if (DAY_KEY.test(initialDay)) setSelected(initialDay);

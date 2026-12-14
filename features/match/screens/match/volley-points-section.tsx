@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 import type { MatchPublicResponse, MatchTimelineEventResponse } from '@/types/match';
-import { LiveTimelineRow } from '../../components/live-timeline-row';
 import { TimelineHeader } from '../../components/timeline-header';
-import { withRunningScore, type LiveEvent } from '../../live-timeline';
+import { withRunningScore } from '../../live-timeline';
+import { VolleyPointRow } from './volley-point-row';
 
 type VolleyPointsSectionProps = {
     match: MatchPublicResponse;
@@ -13,7 +13,6 @@ type VolleyPointsSectionProps = {
     flashId: string | null;
 };
 
-// 2.3 Lances do vôlei: o set em jogo ponto a ponto; sets fechados recolhidos, porque ponto a ponto vira ruído.
 export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSectionProps) {
     const [opened, setOpened] = useState<ReadonlySet<number>>(new Set());
     const players = new Map([...match.team1_players, ...match.team2_players].map((player) => [player.user_id, player.name]));
@@ -29,22 +28,14 @@ export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSe
             return next;
         });
 
-    const row = (event: LiveEvent) => (
-        <LiveTimelineRow
-            key={event.event_id}
-            event={event}
-            side={event.team_id === match.team1?.team_id ? 'left' : 'right'}
-            flash={event.event_id === flashId}
-            playerName={(event.player_id && players.get(event.player_id)) || 'Jogador'}
-        />
-    );
-
     return (
         <View style={styles.list}>
             {currentSet !== null && (
                 <>
                     <TimelineHeader label={`${currentSet}º set`} />
-                    {pointsOf(currentSet).map(row)}
+                    {pointsOf(currentSet).map((event) => (
+                        <VolleyPointRow key={event.event_id} event={event} match={match} players={players} flashId={flashId} />
+                    ))}
                 </>
             )}
             {[...match.sets].reverse().map((set) => {
@@ -60,7 +51,10 @@ export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSe
                                 </Text>
                             </Pressable>
                         )}
-                        {open && setPoints.map(row)}
+                        {open &&
+                            setPoints.map((event) => (
+                                <VolleyPointRow key={event.event_id} event={event} match={match} players={players} flashId={flashId} />
+                            ))}
                     </View>
                 );
             })}

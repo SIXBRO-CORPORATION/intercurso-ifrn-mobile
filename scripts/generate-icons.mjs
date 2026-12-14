@@ -1,5 +1,3 @@
-// Gera components/ui/icon/icon-paths.ts a partir de @material-symbols/svg-400 (Rounded, peso 400).
-// Uso: node scripts/generate-icons.mjs. Para adicionar um ícone, inclua o nome em scripts/icons.json.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,8 +27,7 @@ const entries = names.map((name) => {
 
 writeFileSync(
     join(root, 'components/ui/icon/icon-paths.ts'),
-    '// Gerado por scripts/generate-icons.mjs. Não edite à mão.\n' +
-        `export const iconPaths = {\n${entries.join('\n')}\n} as const;\n\n` +
+    `export const iconPaths = {\n${entries.join('\n')}\n} as const;\n\n` +
         'export type IconName = keyof typeof iconPaths;\n'
 );
 console.log(`${names.length} icons written`);

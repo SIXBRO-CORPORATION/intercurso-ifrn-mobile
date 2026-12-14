@@ -36,7 +36,6 @@ export function fieldErrors(error: unknown): Record<string, string> | null {
     return null;
 }
 
-// status 0 = a requisição nem chegou ao servidor (sem rede, servidor fora do ar).
 export function isNetworkError(error: unknown): boolean {
     return error instanceof ApiError && error.status === 0;
 }

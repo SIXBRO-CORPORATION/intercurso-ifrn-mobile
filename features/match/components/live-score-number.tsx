@@ -8,7 +8,6 @@ const BUMP_MS = 260;
 
 type LiveScoreNumberProps = {
     value: number;
-    // Gol deste lado: o número cresce e fica verde enquanto durar (700 ms, controlado por quem chama).
     bumped: boolean;
     dimmed?: boolean;
 };

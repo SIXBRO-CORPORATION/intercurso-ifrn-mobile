@@ -6,14 +6,11 @@ import { LOGO_ASPECT, LOGO_SOURCE } from '@/features/season';
 import { useAuth } from '@/hooks/useAuth';
 import { colors, motion } from '@/theme';
 
-// Mesmo tamanho do splash nativo (app.json), para a troca nativo → JS não ter salto.
 const SPLASH_LOGO_HEIGHT = 150;
 const TARGET_ID = 'home-logo';
 const TARGET_POLL_MS = 50;
 const TARGET_WAIT_MS = 150;
 
-// 1.1 Abertura: o logo do splash encolhe até o logo do cabeçalho do Início (o mesmo elemento), sem corte
-// seco. Sem cabeçalho para mirar (outra aba, sem temporada, movimento reduzido), só some.
 export function SplashOverlay() {
     const { isInitializing } = useAuth();
     const window = useWindowDimensions();
@@ -46,7 +43,6 @@ export function SplashOverlay() {
             if (cancelled) return;
             const fly = rect && !reducedMotion;
             if (fly) {
-                // O logo de verdade fica escondido enquanto o do splash voa até ele.
                 activeId.value = TARGET_ID;
                 morphProgress.value = 1;
                 setTarget(rect);

@@ -13,7 +13,6 @@ const ROWS = [
     [140, 110],
 ];
 
-// Só o que depende da rede: "Hoje" e a data ficam reais em cima disto.
 export function TodaySkeleton() {
     return (
         <Skeleton.Group>

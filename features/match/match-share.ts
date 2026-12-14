@@ -3,7 +3,6 @@ import { matchContext } from './match-labels';
 import { relativeDayLabel } from './match-day';
 import { formatCampusTime } from '@/utils/campus-time';
 
-// Texto do compartilhar até o card de story existir (Fluxo 9).
 export function matchShareText(match: MatchHeroData): string {
     const name1 = match.team1?.name ?? 'A definir';
     const name2 = match.team2?.name ?? 'A definir';

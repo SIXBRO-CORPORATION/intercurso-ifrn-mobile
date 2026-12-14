@@ -9,7 +9,6 @@ type PressableProps = {
     onPress?: () => void;
     onLongPress?: () => void;
     haptic?: 'press' | 'select' | 'none';
-    // Escala de 0.97 ao tocar: a microrresposta que prova que o toque foi recebido.
     scale?: boolean;
     disabled?: boolean;
     hitSlop?: Insets | number;

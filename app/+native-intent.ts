@@ -6,7 +6,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
             return initial ? '/' : null;
         }
     } catch {
-        // Em caso de erro, segue o comportamento padrão do roteador.
+        return path;
     }
 
     return path;

@@ -12,7 +12,6 @@ type HeaderProps = {
     trailing?: ReactNode;
 };
 
-// Título grande à esquerda (28/34). Com "voltar": seta no Android, chevron no iOS, sempre à esquerda.
 export function Header({ title, subtitle, subtitleColor = 'textMuted', onBack, trailing }: HeaderProps) {
     return (
         <View style={styles.container}>

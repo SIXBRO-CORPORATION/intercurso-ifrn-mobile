@@ -15,7 +15,6 @@ type LiveEventsSectionProps = {
     flashId: string | null;
 };
 
-// 2.1 Lances: gols e cartões chegando, o mais novo em cima. Anulado fica riscado no lugar.
 export function LiveEventsSection({ match, annulled, flashId }: LiveEventsSectionProps) {
     const players = new Map([...match.team1_players, ...match.team2_players].map((player) => [player.user_id, player.name]));
     const events = withRunningScore(match.timeline, annulled, match.team1?.team_id);

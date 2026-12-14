@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { colors, haptics, motion, sizes, spacing, type ColorToken } from '@/theme';
-import { Icon, type IconName } from './icon/icon';
-import { Text } from './text';
+import { colors, haptics, motion, sizes, type ColorToken } from '@/theme';
+import { HoldButtonContent } from './hold-button-content';
+import type { IconName } from './icon/icon';
 
 type HoldTone = 'default' | 'live' | 'danger';
 
@@ -23,8 +23,6 @@ const fillColor: Record<HoldTone, ColorToken> = {
     danger: 'danger',
 };
 
-// Confirmação para o irreversível (começar, encerrar, sortear): segurar até a barra encher.
-// Soltar antes desfaz a barra e não acontece nada.
 export function HoldButton({
     label,
     icon,
@@ -47,17 +45,14 @@ export function HoldButton({
             progress.value = withTiming(1, {
                 duration: holdMs,
                 easing: motion.easing.linear,
-                // A barra informa quanto falta: não é decoração, então anima mesmo com movimento reduzido.
                 reduceMotion: ReduceMotion.Never,
             });
         })
         .onStart(() => {
-            // Disparado uma vez, quando o tempo mínimo é atingido.
             runOnJS(haptics.holdComplete)();
             runOnJS(onConfirm)();
         })
         .onFinalize((_event, success) => {
-            // Confirmado: a barra cheia fica um instante como resposta, depois esvazia.
             const delay = success ? 600 : 0;
             progress.value = withDelay(delay, withTiming(0, { duration: motion.duration.base }));
         });
@@ -81,25 +76,14 @@ export function HoldButton({
                 onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             >
                 <Animated.View style={[styles.fill, { backgroundColor: colors[fill] }, fillStyle]} />
-                <Content label={label} icon={icon} color={colors.text} />
+                <HoldButtonContent label={label} icon={icon} color={colors.text} />
                 <Animated.View style={[styles.clip, fillStyle, overlayLabelStyle]} pointerEvents="none">
                     <View style={[styles.overlayInner, { width }]}>
-                        <Content label={label} icon={icon} color={fgOnFill} />
+                        <HoldButtonContent label={label} icon={icon} color={fgOnFill} />
                     </View>
                 </Animated.View>
             </View>
         </GestureDetector>
-    );
-}
-
-function Content({ label, icon, color }: { label: string; icon?: IconName; color: string }) {
-    return (
-        <View style={styles.content}>
-            {icon && <Icon name={icon} size={sizes.icon} color={color} filled />}
-            <Text variant="buttonLarge" style={[styles.label, { color }]} numberOfLines={1}>
-                {label}
-            </Text>
-        </View>
     );
 }
 
@@ -127,24 +111,11 @@ const styles = StyleSheet.create({
         left: 0,
         overflow: 'hidden',
     },
-    // O rótulo sobre a parte cheia é desenhado na largura total e recortado pela barra,
-    // para o texto "mudar de cor" exatamente onde a barra passa.
     overlayInner: {
         position: 'absolute',
         top: 0,
         bottom: 0,
         left: 0,
         justifyContent: 'center',
-    },
-    content: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.s10,
-        paddingHorizontal: spacing.s20,
-        maxWidth: '100%',
-    },
-    label: {
-        flexShrink: 1,
     },
 });

@@ -73,7 +73,6 @@ export function eventDeletionPreview(
     return { title: 'Desfazer evento?', description: `Desfazer ${base}?` };
 }
 
-
 export interface PenaltyShootoutKick {
     result: 'GOAL' | 'MISS';
     playerName?: string;

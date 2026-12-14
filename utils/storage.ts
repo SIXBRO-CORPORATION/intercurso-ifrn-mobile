@@ -7,7 +7,6 @@ const KEYS = {
     PUSH_CLEANUP_PENDING: 'push_cleanup_pending',
 } as const;
 
-
 export const tokenManager = {
     getAccessToken: (): Promise<string | null> => {
         return SecureStore.getItemAsync(KEYS.ACCESS_TOKEN);

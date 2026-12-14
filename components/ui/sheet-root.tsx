@@ -21,13 +21,11 @@ import {
     shellOpacity,
     type Rect,
 } from '@/components/motion/morph-geometry';
-import { colors, haptics, motion, radius, sizes, spacing, type ColorToken } from '@/theme';
-import { Text } from './text';
+import { colors, haptics, motion, radius, sizes, spacing } from '@/theme';
 
 type SheetProps = {
     visible: boolean;
     onClose: () => void;
-    // Elemento tocado (MorphSource): o sheet nasce dele e volta para ele.
     originId?: string;
     children: ReactNode;
 };
@@ -36,7 +34,7 @@ const DISMISS_DISTANCE = 120;
 const DISMISS_VELOCITY = 800;
 const SHELL_PADDING = spacing.s10 + spacing.s24;
 
-export function Sheet({ visible, onClose, originId, children }: SheetProps) {
+export function SheetRoot({ visible, onClose, originId, children }: SheetProps) {
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const reducedMotion = useReducedMotion();
@@ -44,11 +42,9 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     const [mounted, setMounted] = useState(visible);
     const [origin, setOrigin] = useState<Rect | null>(null);
     const [contentHeight, setContentHeight] = useState(0);
-    // Pronto para animar: a origem já foi medida (ou não existe).
     const [ready, setReady] = useState(false);
     const drag = useSharedValue(0);
 
-    // Nunca passa do topo: em tela curta ou fonte grande o conteúdo rola dentro do sheet.
     const maxHeight = window.height - insets.top - insets.bottom - spacing.s8 * 2;
     const height = Math.min(contentHeight, maxHeight);
     const clamped = contentHeight > maxHeight;
@@ -61,8 +57,6 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
         width: window.width - spacing.s8 * 2,
         height,
     };
-    // Sem origem, sobe de baixo: a "origem" vira uma faixa logo abaixo da tela.
-    // Movimento reduzido: sem geometria, o sheet só aparece no lugar com um fade curto.
     const from: Rect = reducedMotion ? frame : (origin ?? { x: frame.x, y: window.height, width: frame.width, height });
     const fadeOnly = reducedMotion || origin !== null;
 
@@ -74,7 +68,6 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     useEffect(() => {
         if (visible) {
             setMounted(true);
-            // Cada abertura mede de novo: nunca reaproveita a origem da vez anterior.
             setOrigin(null);
             setReady(false);
             drag.value = 0;
@@ -98,16 +91,12 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
         progress.value = withTiming(0, timing, (finished) => {
             if (finished) runOnJS(finishClose)();
         });
-        // Reage só à troca de visible: as outras dependências são estáveis ou lidas no momento.
     }, [visible]);
 
-    // Só anima depois de medir a altura do conteúdo; antes disso o sheet fica invisível.
     useEffect(() => {
         if (visible && ready && height > 0) progress.value = withTiming(1, timing);
-        // Dispara uma vez por abertura, quando origem e altura estão prontas.
     }, [visible, ready, height > 0]);
 
-    // Se o dono desmontar com o sheet aberto, a origem não pode ficar escondida.
     useEffect(
         () => () => {
             if (originId && activeId.value === originId) {
@@ -119,7 +108,6 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     );
 
     const pan = Gesture.Pan()
-        // Com conteúdo rolando, o arrasto é da rolagem; fechar fica com voltar e o fundo.
         .enabled(!clamped)
         .activeOffsetY(8)
         .onUpdate((event) => {
@@ -179,43 +167,6 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     );
 }
 
-type SheetHeaderProps = {
-    eyebrow?: string;
-    eyebrowColor?: ColorToken;
-    title: string;
-    subtitle?: string;
-};
-
-function Header({ eyebrow, eyebrowColor = 'textFaint', title, subtitle }: SheetHeaderProps) {
-    return (
-        <View style={styles.header}>
-            {eyebrow && (
-                <Text variant="label" color={eyebrowColor}>
-                    {eyebrow}
-                </Text>
-            )}
-            <Text variant="headline">{title}</Text>
-            {subtitle && (
-                <Text variant="callout" color="textMuted">
-                    {subtitle}
-                </Text>
-            )}
-        </View>
-    );
-}
-
-function Body({ children }: { children: ReactNode }) {
-    return <View style={styles.body}>{children}</View>;
-}
-
-function Actions({ children }: { children: ReactNode }) {
-    return <View style={styles.actions}>{children}</View>;
-}
-
-Sheet.Header = Header;
-Sheet.Body = Body;
-Sheet.Actions = Actions;
-
 const styles = StyleSheet.create({
     root: {
         flex: 1,
@@ -240,17 +191,5 @@ const styles = StyleSheet.create({
         height: sizes.handle.height,
         borderRadius: sizes.handle.height / 2,
         backgroundColor: colors.handle,
-    },
-    header: {
-        marginTop: spacing.s16,
-        gap: spacing.s4,
-    },
-    body: {
-        marginTop: spacing.s16,
-        gap: spacing.s12,
-    },
-    actions: {
-        marginTop: spacing.s20,
-        gap: spacing.s10,
     },
 });

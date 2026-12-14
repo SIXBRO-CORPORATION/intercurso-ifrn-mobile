@@ -4,7 +4,6 @@ import { EmptyState, Screen } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { isMonitorOrAbove } from '@/utils/permissions';
 
-// Experiência, não segurança: o backend reautoriza tudo. Evita que um deep link mostre a gestão a quem não é monitor.
 export function ManagementGuard({ children }: { children: ReactNode }) {
     const { user } = useAuth();
 

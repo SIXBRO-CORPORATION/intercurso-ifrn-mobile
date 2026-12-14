@@ -3,7 +3,6 @@ import { Text } from '@/components/ui';
 import { colors, sizes, spacing } from '@/theme';
 import type { LiveChannelState } from '@/types/realtime';
 
-// Linha sem relógio embaixo do placar ("2º set", "Pênaltis 4 x 3"), verde enquanto o canal está vivo.
 export function LiveLabelLine({ state, label }: { state: LiveChannelState; label: string }) {
     const alive = state === 'open' || state === 'crowded';
     return (

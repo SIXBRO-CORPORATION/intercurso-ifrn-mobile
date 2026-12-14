@@ -13,12 +13,10 @@ const PREVIEW_SKELETON_HEIGHT = 136;
 type RestDaySectionProps = {
     seasonId: string;
     today: DayKey;
-    // O dia teve jogos, mas todos já acabaram: não é descanso, é fim de expediente.
     playedToday: boolean;
     onOpenMatch: OpenMatch;
 };
 
-// O Início nunca fica vazio de verdade: puxa o próximo dia com jogos, com os primeiros horários.
 export function RestDaySection({ seasonId, today, playedToday, onOpenMatch }: RestDaySectionProps) {
     const tomorrow = addDays(today, 1);
     const next = useNextMatch(seasonId, dayRange(tomorrow).dateFrom);

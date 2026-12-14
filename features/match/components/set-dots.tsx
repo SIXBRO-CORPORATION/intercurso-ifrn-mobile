@@ -4,7 +4,6 @@ import { colors, spacing } from '@/theme';
 const DOT = 8;
 const RING = 1.5;
 
-// Sets vencidos embaixo do nome do time: cheio = vencido, contorno = ainda falta.
 export function SetDots({ won, total }: { won: number; total: number }) {
     return (
         <View style={styles.row} accessibilityLabel={`${won} de ${total} sets`}>

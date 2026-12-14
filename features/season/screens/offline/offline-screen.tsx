@@ -10,8 +10,6 @@ type OfflineScreenProps = {
     onRetry: () => void;
 };
 
-// Primeira abertura sem rede e sem nada em cache. A contagem prova que o app continua tentando;
-// quando a rede volta, quem montou esta tela troca para o Início sozinho.
 export function OfflineScreen({ onRetry }: OfflineScreenProps) {
     const [secondsLeft, setSecondsLeft] = useState(RETRY_SECONDS);
 

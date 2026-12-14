@@ -1,16 +1,15 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Icon, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Text } from '@/components/ui';
+import { colors, spacing } from '@/theme';
 import type { LiveEvent } from '../live-timeline';
 import { eventMinute } from '../match-labels';
+import { EventGlyph } from './event-glyph';
 
 const ICON_COLUMN = 22;
 const MINUTE_COLUMN = 40;
 const MINUTE_MIN_WIDTH = 28;
-const GOAL_ICON = 20;
-const CARD = { width: 10, height: 14 };
 const FLASH_IN_MS = 150;
 const FLASH_OUT_MS = 1200;
 const AXIS_WIDTH = 1;
@@ -48,15 +47,6 @@ function eventSubtitle(event: LiveEvent): string {
     }
 }
 
-function EventGlyph({ event }: { event: LiveEvent }) {
-    if (event.event_type === 'CARD_YELLOW' || event.event_type === 'CARD_RED') {
-        return <View style={[styles.card, event.event_type === 'CARD_RED' ? styles.red : styles.yellow]} />;
-    }
-    const icon = event.event_type === 'PENALTY_MISS' ? 'close' : event.event_type === 'POINT' ? 'sports_volleyball' : 'sports_soccer';
-    return <Icon name={icon} size={GOAL_ICON} color={event.annulled ? colors.textDisabled : colors.text} />;
-}
-
-// Um lance em duas colunas: o time da esquerda à esquerda do minuto, o da direita à direita.
 export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimelineRowProps) {
     const glow = useSharedValue(flash ? 1 : 0);
 
@@ -99,7 +89,6 @@ export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimeline
             {side === 'left' ? text : <View style={styles.text} />}
             {side === 'left' ? glyph : empty}
             <View style={styles.minuteColumn}>
-                {/* Vôlei não tem relógio: no lugar do minuto, um ponto no eixo. */}
                 {event.event_type === 'POINT' ? (
                     <View style={styles.pointDot} />
                 ) : (
@@ -162,16 +151,5 @@ const styles = StyleSheet.create({
         height: POINT_DOT,
         borderRadius: POINT_DOT / 2,
         backgroundColor: colors.textDisabled,
-    },
-    card: {
-        width: CARD.width,
-        height: CARD.height,
-        borderRadius: radius.r2,
-    },
-    yellow: {
-        backgroundColor: colors.cardYellow,
-    },
-    red: {
-        backgroundColor: colors.danger,
     },
 });

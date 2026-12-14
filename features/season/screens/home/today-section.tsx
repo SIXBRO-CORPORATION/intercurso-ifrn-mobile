@@ -12,7 +12,6 @@ type TodaySectionProps = {
     onOpenMatch: OpenMatch;
 };
 
-// Temporada em andamento, dia com jogos: o que está rolando agora e o que vem depois.
 export function TodaySection({ live, upcoming, offline, onOpenMatch }: TodaySectionProps) {
     return (
         <View>
