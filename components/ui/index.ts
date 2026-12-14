@@ -17,3 +17,6 @@ export { Text } from './text';
 export { HoldButton } from './hold-button';
 export { Toast, type ToastTone } from './toast';
 export { Sheet } from './sheet';
+export { Header } from './header';
+export { Screen } from './screen';
+export { TabBar, TAB_BAR_CONTENT_HEIGHT, type TabBarItem } from './tab-bar';
