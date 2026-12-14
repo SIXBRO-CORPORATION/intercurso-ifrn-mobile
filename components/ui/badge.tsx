@@ -1,0 +1,46 @@
+import { StyleSheet, View } from 'react-native';
+import { colors, radius, spacing, type ColorToken } from '@/theme';
+import { Icon, type IconName } from './icon/icon';
+import { Text } from './text';
+
+type BadgeTone = 'neutral' | 'live' | 'monitor' | 'danger' | 'solidLive';
+
+type BadgeProps = {
+    label: string;
+    tone?: BadgeTone;
+    icon?: IconName;
+};
+
+// Status em cinza neutro por padrão; cor só quando o significado pede (ao vivo, modo monitor, erro).
+const palette: Record<BadgeTone, { bg: ColorToken; fg: ColorToken }> = {
+    neutral: { bg: 'field', fg: 'textSoft' },
+    live: { bg: 'liveDim', fg: 'live' },
+    solidLive: { bg: 'live', fg: 'onLive' },
+    monitor: { bg: 'monitorDim', fg: 'monitor' },
+    danger: { bg: 'field', fg: 'danger' },
+};
+
+export function Badge({ label, tone = 'neutral', icon }: BadgeProps) {
+    const { bg, fg } = palette[tone];
+
+    return (
+        <View style={[styles.badge, { backgroundColor: colors[bg] }]}>
+            {icon && <Icon name={icon} size={13} color={colors[fg]} filled />}
+            <Text variant="badge" color={fg} numberOfLines={1}>
+                {label}
+            </Text>
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    badge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: spacing.s4,
+        paddingHorizontal: spacing.s8,
+        paddingVertical: 3,
+        borderRadius: radius.r6,
+    },
+});
