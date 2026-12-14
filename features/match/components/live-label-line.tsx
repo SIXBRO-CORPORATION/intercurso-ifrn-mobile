@@ -3,14 +3,14 @@ import { Text } from '@/components/ui';
 import { colors, sizes, spacing } from '@/theme';
 import type { LiveChannelState } from '@/types/realtime';
 
-// Vôlei não tem relógio: embaixo do placar fica o set em jogo, verde enquanto o canal está vivo.
-export function VolleySetLine({ state, setNumber }: { state: LiveChannelState; setNumber: number }) {
+// Linha sem relógio embaixo do placar ("2º set", "Pênaltis 4 x 3"), verde enquanto o canal está vivo.
+export function LiveLabelLine({ state, label }: { state: LiveChannelState; label: string }) {
     const alive = state === 'open' || state === 'crowded';
     return (
         <View style={styles.line}>
             <View style={[styles.dot, alive ? styles.dotLive : styles.dotOff]} />
             <Text variant="subtitleStrong" color={alive ? 'live' : 'textFaint'}>
-                {`${setNumber}º set`}
+                {label}
             </Text>
         </View>
     );

@@ -9,16 +9,18 @@ import { newEvents, removedEvents } from '../live-timeline';
 
 export type LiveToastData = {
     id: number;
-    icon: IconName;
+    icon?: IconName;
     title?: string;
     text: string;
-    tone: 'live' | 'neutral';
+    // light: o apito final, em branco.
+    tone: 'live' | 'neutral' | 'light';
 };
 
 const BUMP_MS = 700;
 const FLASH_MS = 1800;
 const GOAL_TOAST_MS = 2600;
 const NEUTRAL_TOAST_MS = 3000;
+const FINAL_TOAST_MS = 3600;
 
 const SCORING: ReadonlySet<EventType> = new Set<EventType>(['GOAL', 'POINT']);
 const FLASHED: ReadonlySet<EventType> = new Set<EventType>(['GOAL', 'POINT', 'CARD_YELLOW', 'CARD_RED', 'PENALTY_GOAL', 'PENALTY_MISS']);
@@ -75,6 +77,11 @@ export function useLiveMatch(matchId: string) {
     const onChange = useCallback(
         ({ event, next, previous }: LiveMatchChange) => {
             if (!previous) return;
+            if (previous.status === 'IN_PROGRESS' && next.status === 'FINISHED') {
+                const winner = next.winner_id ? teamName(next, next.winner_id) : '';
+                const text = winner ? `${winner} venceu` : 'Empate';
+                showToast({ title: 'FIM', text, tone: 'light' }, FINAL_TOAST_MS);
+            }
             const added = newEvents(previous.timeline, next.timeline);
             const removed = removedEvents(previous.timeline, next.timeline).filter((e) => ANNULLABLE.has(e.event_type));
 

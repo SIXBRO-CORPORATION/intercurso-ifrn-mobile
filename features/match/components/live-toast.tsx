@@ -33,16 +33,15 @@ export function LiveToast({ data }: { data: LiveToastData | null }) {
     const style = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
 
     if (!shown) return null;
-    const live = shown.tone === 'live';
-    const color = live ? 'onLive' : 'text';
+    const color = shown.tone === 'live' ? 'onLive' : shown.tone === 'light' ? 'onLight' : 'text';
 
     return (
         <Animated.View
             pointerEvents="none"
             accessibilityLiveRegion="polite"
-            style={[styles.toast, { top: insets.top + TOP_GAP }, live ? styles.live : styles.neutral, style]}
+            style={[styles.toast, { top: insets.top + TOP_GAP }, styles[shown.tone], style]}
         >
-            <Icon name={shown.icon} size={TOAST_ICON} color={colors[color]} />
+            {shown.icon ? <Icon name={shown.icon} size={TOAST_ICON} color={colors[color]} /> : null}
             {shown.title ? (
                 <Text variant="toastTitle" color={color}>
                     {shown.title}
@@ -78,5 +77,8 @@ const styles = StyleSheet.create({
     },
     neutral: {
         backgroundColor: colors.toast,
+    },
+    light: {
+        backgroundColor: colors.text,
     },
 });

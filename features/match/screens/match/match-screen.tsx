@@ -51,7 +51,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
         >
             <MatchTopBar onBack={close} onShare={share} onNotify={live ? later : undefined} />
             {live && channel === 'failed' && <LiveFailedBanner onRetry={retry} />}
-            {hero && live ? (
+            {hero && (live || (watchedLive && finished)) ? (
                 <LiveTop hero={hero} match={match} state={channel} bump={bump} reconnectedAt={reconnectedAt} />
             ) : hero ? (
                 <MatchHero match={hero} offline={offline} />
