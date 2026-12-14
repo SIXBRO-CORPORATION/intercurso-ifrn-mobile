@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { colors, haptics, motion, sizes, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icon/icon';
 import { Text } from './text';
@@ -44,7 +44,12 @@ export function HoldButton({
         .maxDistance(40)
         .onBegin(() => {
             runOnJS(haptics.press)();
-            progress.value = withTiming(1, { duration: holdMs, easing: motion.easing.linear });
+            progress.value = withTiming(1, {
+                duration: holdMs,
+                easing: motion.easing.linear,
+                // A barra informa quanto falta: não é decoração, então anima mesmo com movimento reduzido.
+                reduceMotion: ReduceMotion.Never,
+            });
         })
         .onStart(() => {
             // Disparado uma vez, quando o tempo mínimo é atingido.
@@ -69,7 +74,10 @@ export function HoldButton({
                 accessibilityLabel={label}
                 accessibilityHint="Segure para confirmar"
                 accessibilityActions={[{ name: 'activate' }]}
-                onAccessibilityAction={() => onConfirm()}
+                accessibilityState={{ disabled }}
+                onAccessibilityAction={() => {
+                    if (!disabled) onConfirm();
+                }}
                 onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             >
                 <Animated.View style={[styles.fill, { backgroundColor: colors[fill] }, fillStyle]} />
@@ -88,7 +96,7 @@ function Content({ label, icon, color }: { label: string; icon?: IconName; color
     return (
         <View style={styles.content}>
             {icon && <Icon name={icon} size={sizes.icon} color={color} filled />}
-            <Text variant="buttonLarge" style={{ color }} numberOfLines={1}>
+            <Text variant="buttonLarge" style={[styles.label, { color }]} numberOfLines={1}>
                 {label}
             </Text>
         </View>
@@ -134,5 +142,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: spacing.s10,
         paddingHorizontal: spacing.s20,
+        maxWidth: '100%',
+    },
+    label: {
+        flexShrink: 1,
     },
 });

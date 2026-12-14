@@ -11,7 +11,7 @@ export function ManagementGuard({ children }: { children: ReactNode }) {
     if (isMonitorOrAbove(user)) return <>{children}</>;
 
     return (
-        <Screen withTabBar={false}>
+        <Screen withTabBar>
             <EmptyState
                 icon="lock"
                 title="Área dos monitores"

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable as NativePressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable as NativePressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
     interpolate,
+    ReduceMotion,
     runOnJS,
     useAnimatedStyle,
     useReducedMotion,
@@ -42,10 +43,18 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     const { measure, activeId, progress } = useMorph();
     const [mounted, setMounted] = useState(visible);
     const [origin, setOrigin] = useState<Rect | null>(null);
-    const [height, setHeight] = useState(0);
+    const [contentHeight, setContentHeight] = useState(0);
+    // Pronto para animar: a origem já foi medida (ou não existe).
+    const [ready, setReady] = useState(false);
     const drag = useSharedValue(0);
 
+    // Nunca passa do topo: em tela curta ou fonte grande o conteúdo rola dentro do sheet.
+    const maxHeight = window.height - insets.top - insets.bottom - spacing.s8 * 2;
+    const height = Math.min(contentHeight, maxHeight);
+    const clamped = contentHeight > maxHeight;
+
     const duration = reducedMotion ? motion.duration.fast : motion.duration.morph;
+    const timing = { duration, easing: motion.easing.standard, reduceMotion: ReduceMotion.Never };
     const frame: Rect = {
         x: spacing.s8,
         y: window.height - insets.bottom - spacing.s8 - height,
@@ -53,7 +62,9 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
         height,
     };
     // Sem origem, sobe de baixo: a "origem" vira uma faixa logo abaixo da tela.
-    const from: Rect = origin ?? { x: frame.x, y: window.height, width: frame.width, height };
+    // Movimento reduzido: sem geometria, o sheet só aparece no lugar com um fade curto.
+    const from: Rect = reducedMotion ? frame : (origin ?? { x: frame.x, y: window.height, width: frame.width, height });
+    const fadeOnly = reducedMotion || origin !== null;
 
     const finishClose = useCallback(() => {
         setMounted(false);
@@ -63,20 +74,28 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     useEffect(() => {
         if (visible) {
             setMounted(true);
+            // Cada abertura mede de novo: nunca reaproveita a origem da vez anterior.
+            setOrigin(null);
+            setReady(false);
             drag.value = 0;
             progress.value = 0;
-            if (originId) {
-                measure(originId).then((rect) => {
-                    setOrigin(rect);
-                    if (rect) activeId.value = originId;
-                });
-            } else {
-                setOrigin(null);
+            if (!originId) {
+                setReady(true);
+                return;
             }
-            return;
+            let cancelled = false;
+            measure(originId).then((rect) => {
+                if (cancelled) return;
+                if (rect) activeId.value = originId;
+                setOrigin(rect);
+                setReady(true);
+            });
+            return () => {
+                cancelled = true;
+            };
         }
         if (!mounted) return;
-        progress.value = withTiming(0, { duration, easing: motion.easing.standard }, (finished) => {
+        progress.value = withTiming(0, timing, (finished) => {
             if (finished) runOnJS(finishClose)();
         });
         // Reage só à troca de visible: as outras dependências são estáveis ou lidas no momento.
@@ -84,12 +103,24 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
 
     // Só anima depois de medir a altura do conteúdo; antes disso o sheet fica invisível.
     useEffect(() => {
-        if (visible && height > 0) {
-            progress.value = withTiming(1, { duration, easing: motion.easing.standard });
-        }
-    }, [visible, height, origin, duration, progress]);
+        if (visible && ready && height > 0) progress.value = withTiming(1, timing);
+        // Dispara uma vez por abertura, quando origem e altura estão prontas.
+    }, [visible, ready, height > 0]);
+
+    // Se o dono desmontar com o sheet aberto, a origem não pode ficar escondida.
+    useEffect(
+        () => () => {
+            if (originId && activeId.value === originId) {
+                activeId.value = null;
+                progress.value = 0;
+            }
+        },
+        [originId, activeId, progress]
+    );
 
     const pan = Gesture.Pan()
+        // Com conteúdo rolando, o arrasto é da rolagem; fechar fica com voltar e o fundo.
+        .enabled(!clamped)
         .activeOffsetY(8)
         .onUpdate((event) => {
             drag.value = Math.max(0, event.translationY);
@@ -113,12 +144,12 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
             width: rect.width,
             height: height > 0 ? rect.height : undefined,
             borderRadius: lerp(radius.card, radius.sheet, progress.value),
-            opacity: origin ? shellOpacity(progress.value) : 1,
+            opacity: fadeOnly ? shellOpacity(progress.value) : 1,
         };
     });
 
     const contentStyle = useAnimatedStyle(() => ({
-        opacity: origin ? contentOpacity(progress.value) : interpolate(progress.value, [0, 0.4], [0, 1], 'clamp'),
+        opacity: fadeOnly ? contentOpacity(progress.value) : interpolate(progress.value, [0, 0.4], [0, 1], 'clamp'),
         transform: [{ translateY: contentTranslate(progress.value) }],
     }));
 
@@ -128,17 +159,19 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
         <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
             <GestureHandlerRootView style={styles.root}>
                 <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]}>
-                    <NativePressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fechar" />
+                    <NativePressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
                 </Animated.View>
                 <GestureDetector gesture={pan}>
                     <Animated.View style={[styles.shell, shellStyle, height === 0 && styles.measuring]}>
-                        <Animated.View
-                            style={contentStyle}
-                            onLayout={(event) => setHeight(event.nativeEvent.layout.height + SHELL_PADDING)}
-                        >
-                            <View style={styles.handle} />
-                            {children}
-                        </Animated.View>
+                        <ScrollView scrollEnabled={clamped} bounces={false} showsVerticalScrollIndicator={clamped}>
+                            <Animated.View
+                                style={contentStyle}
+                                onLayout={(event) => setContentHeight(event.nativeEvent.layout.height + SHELL_PADDING)}
+                            >
+                                <View style={styles.handle} />
+                                {children}
+                            </Animated.View>
+                        </ScrollView>
                     </Animated.View>
                 </GestureDetector>
             </GestureHandlerRootView>

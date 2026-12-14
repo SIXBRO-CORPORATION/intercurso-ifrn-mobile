@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { StyleSheet, useWindowDimensions, type View } from 'react-native';
 import Animated, {
+    ReduceMotion,
     runOnJS,
     useAnimatedStyle,
     useReducedMotion,
@@ -66,7 +67,9 @@ export function MorphProvider({ children }: { children: ReactNode }) {
 
     const animateTo = useCallback(
         (target: 0 | 1, done: () => void) => {
-            progress.value = withTiming(target, { duration, easing: motion.easing.standard }, (finished) => {
+            // Movimento reduzido: sem geometria, só um fade curto (spec 4.1). Never para o fade acontecer de fato.
+            const reduceMotion = ReduceMotion.Never;
+            progress.value = withTiming(target, { duration, easing: motion.easing.standard, reduceMotion }, (finished) => {
                 if (finished) runOnJS(done)();
             });
         },
@@ -133,7 +136,7 @@ export function MorphProvider({ children }: { children: ReactNode }) {
     return (
         <MorphContext.Provider value={value}>
             {children}
-            {overlay && <MorphShell from={overlay.from} to={screen} progress={progress} sourceRadius={overlay.sourceRadius} preview={overlay.preview} />}
+            {overlay && <MorphShell from={reducedMotion ? screen : overlay.from} to={screen} progress={progress} sourceRadius={overlay.sourceRadius} preview={overlay.preview} />}
         </MorphContext.Provider>
     );
 }

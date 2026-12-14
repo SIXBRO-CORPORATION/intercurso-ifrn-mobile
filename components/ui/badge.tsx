@@ -26,7 +26,7 @@ export function Badge({ label, tone = 'neutral', icon }: BadgeProps) {
     return (
         <View style={[styles.badge, { backgroundColor: colors[bg] }]}>
             {icon && <Icon name={icon} size={13} color={colors[fg]} filled />}
-            <Text variant="badge" color={fg} numberOfLines={1}>
+            <Text variant="badge" color={fg} numberOfLines={1} style={styles.label}>
                 {label}
             </Text>
         </View>
@@ -38,9 +38,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
+        flexShrink: 1,
+        maxWidth: '100%',
         gap: spacing.s4,
         paddingHorizontal: spacing.s8,
         paddingVertical: 3,
         borderRadius: radius.r6,
+    },
+    label: {
+        flexShrink: 1,
     },
 });

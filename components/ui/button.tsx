@@ -60,7 +60,7 @@ export function Button({
             <View style={styles.content}>
                 {icon && !pending && <Icon name={icon} size={sizes.iconSmall} color={colors[fg]} />}
                 {pending && <ActivityIcon size={sizes.iconSmall} color={colors[fg]} />}
-                <Text variant={isSecondary ? 'body' : 'button'} color={fg} numberOfLines={1}>
+                <Text variant={isSecondary ? 'body' : 'button'} color={fg} numberOfLines={1} style={styles.label}>
                     {pending && pendingLabel ? pendingLabel : label}
                 </Text>
             </View>
@@ -86,6 +86,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.s8,
+        maxWidth: '100%',
+    },
+    label: {
+        flexShrink: 1,
     },
     disabled: {
         opacity: 0.4,
