@@ -12,6 +12,10 @@ export const colors = {
     skeleton: '#1c1f1d',
     border: '#1f2321',
     divider: '#262a27',
+    // Separador entre linhas de lista (jogos, elencos, lances).
+    hairline: '#1c201e',
+    // Separador dentro de card (local / formato da partida).
+    cardDivider: '#222623',
     borderStrong: '#3a3f3c',
     handle: '#3a3f3c',
     goat: '#050605',
@@ -25,9 +29,13 @@ export const colors = {
     liveDim: '#2a3a31',
     liveTint: '#1f3a2a',
     liveDark: '#0b6e38',
+    // Halo do ponto "Ao vivo" e brilho do card quando sai gol.
+    liveHalo: 'rgba(52,210,123,0.18)',
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',
+    // Cartão amarelo nos lances: mesma cor do monitor, mas é outro significado.
+    cardYellow: '#f5c84b',
     dangerButton: '#c42b22',
     onDanger: '#ffffff',
     dangerText: '#ff8a80',

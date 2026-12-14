@@ -1,5 +1,7 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { useLocalSearchParams } from 'expo-router';
+import { GamesScreen } from '@/features/match';
 
 export default function Route() {
-    return <ComingSoonScreen title="Jogos" />;
+    const { day } = useLocalSearchParams<{ day?: string }>();
+    return <GamesScreen initialDay={day} />;
 }

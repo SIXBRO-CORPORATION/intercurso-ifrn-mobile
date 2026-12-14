@@ -1,5 +1,5 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { HomeScreen } from '@/features/season';
 
 export default function Route() {
-    return <ComingSoonScreen title="Início" />;
+    return <HomeScreen />;
 }

@@ -16,6 +16,7 @@ import { pushNotificationService, type RemoteMessage } from '@/services/notifica
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/QueryClient';
 import { colors, fonts, navigationTheme } from '@/theme';
+import { SplashOverlay } from '@/features/shell';
 
 export {
     ErrorBoundary,
@@ -122,6 +123,8 @@ function RootNavigator() {
     return (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" />
+            {/* Sem animação do router: quem anima é a linha que cresce até virar a partida (Morph). */}
+            <Stack.Screen name="match/[id]" options={{ animation: 'none' }} />
         </Stack>
     );
 }
@@ -144,6 +147,7 @@ function RootLayoutNav() {
                                     <SplashGate />
                                     <PushNotificationListener />
                                     <RootNavigator />
+                                    <SplashOverlay />
                                 </MorphProvider>
                             </AuthProvider>
                         </ToastProvider>

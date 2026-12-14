@@ -14,6 +14,11 @@ import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 const LIST_REFRESH_EVENTS = new Set(['match_started', 'match_finished']);
 
 function applyMatchToLists(queryClient: QueryClient, matchId: string, match: MatchPublicResponse) {
+    queryClient.setQueriesData<MatchListItemResponse[]>({ queryKey: queryKeys.matches.ranges() }, (items) =>
+        Array.isArray(items)
+            ? items.map((item) => (item.match_id === matchId ? mergeMatchIntoListItem(item, match) : item))
+            : items
+    );
     queryClient.setQueriesData<InfiniteData<MatchListResponse>>(
         { queryKey: queryKeys.matches.lists() },
         (data) => {

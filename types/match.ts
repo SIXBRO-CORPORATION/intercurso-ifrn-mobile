@@ -120,6 +120,7 @@ export interface MatchManagementResponse {
     match_category: MatchCategory;
     status: MatchStatus;
     scheduled_date?: IsoDateString | null;
+    location?: string | null;
     started_at?: IsoDateString | null;
     finished_at?: IsoDateString | null;
     monitor_id?: string | null;

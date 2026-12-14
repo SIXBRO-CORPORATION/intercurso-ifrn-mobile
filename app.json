@@ -55,9 +55,9 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 320,
-          "backgroundColor": "#2F9E41"
+          "image": "./assets/logo-intercurso-branca.png",
+          "imageWidth": 90,
+          "backgroundColor": "#0E100F"
         }
       ],
       "expo-status-bar",

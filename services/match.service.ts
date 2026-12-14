@@ -32,6 +32,7 @@ class MatchService {
 
         if (filters.modalityId) params.set('modality_id', filters.modalityId);
         if (filters.status) params.set('status', filters.status);
+        if (filters.matchType) params.set('match_type', filters.matchType);
         if (filters.dateFrom) params.set('date_from', filters.dateFrom);
         if (filters.dateTo) params.set('date_to', filters.dateTo);
 
