@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { queryClient } from '@/QueryClient';
 import { authService } from '@/services/auth.service';
 import { pushNotificationService } from '@/services/notification.service';
 import type { User } from '@/types/user';
+import { ApiError } from '@/types/api';
+import { setSessionExpiredCallback } from '@/utils/http-client';
+import { lastUserName } from '@/utils/storage';
 
 async function syncPushTokenWithBackend() {
     try {
@@ -21,9 +25,8 @@ interface AuthContextData {
     isAuthenticated: boolean;
     isLoading: boolean;
     isInitializing: boolean;
-    hasEnteredAsVisitor: boolean;
-    continueAsVisitor: () => void;
-    loginWithSuap: () => Promise<void>;
+    expiredName: string | null;
+    loginWithSuap: () => Promise<User>;
     logout: () => Promise<void>;
     refetch: () => Promise<void>;
 }
@@ -34,10 +37,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isInitializing, setIsInitializing] = useState(true);
-    const [hasEnteredAsVisitor, setHasEnteredAsVisitor] = useState(false);
+    const [expiredName, setExpiredName] = useState<string | null>(null);
 
-    const continueAsVisitor = useCallback(() => {
-        setHasEnteredAsVisitor(true);
+    const signIn = useCallback((userData: User) => {
+        setUser(userData);
+        setExpiredName(null);
+        void lastUserName.set(userData.name);
+        void syncPushTokenWithBackend();
     }, []);
 
     const fetchUser = useCallback(async () => {
@@ -47,26 +53,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         try {
-            const userData = await authService.getMe();
-            setUser(userData);
-            void syncPushTokenWithBackend();
+            signIn(await authService.getMe());
         } catch (error) {
-            console.error('Falha ao buscar usuário autenticado:', error);
+            console.warn('[auth] Falha ao buscar usuário autenticado:', error);
             setUser(null);
-            await authService.logout();
+            if (error instanceof ApiError && error.status === 401) {
+                await authService.logout();
+            }
         }
-    }, []);
+    }, [signIn]);
 
     const loginWithSuap = useCallback(async () => {
         setIsLoading(true);
         try {
             const userData = await authService.loginWithSuap();
-            setUser(userData);
-            void syncPushTokenWithBackend();
+            signIn(userData);
+            void queryClient.invalidateQueries();
+            return userData;
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [signIn]);
 
     const logout = useCallback(async () => {
         setIsLoading(true);
@@ -77,8 +84,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 console.warn('[push-notification] Falha ao remover o device token:', error);
             }
             await authService.logout();
+            await lastUserName.clear();
         } finally {
             setUser(null);
+            setExpiredName(null);
+            queryClient.clear();
             setIsLoading(false);
         }
     }, []);
@@ -86,6 +96,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const refetch = useCallback(async () => {
         await fetchUser();
     }, [fetchUser]);
+
+    useEffect(() => {
+        setSessionExpiredCallback(() => {
+            setUser(null);
+            void lastUserName.get().then(setExpiredName);
+        });
+        return () => setSessionExpiredCallback(null);
+    }, []);
 
     useEffect(() => {
         (async () => {
@@ -101,8 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 isAuthenticated: !!user,
                 isLoading,
                 isInitializing,
-                hasEnteredAsVisitor,
-                continueAsVisitor,
+                expiredName,
                 loginWithSuap,
                 logout,
                 refetch,

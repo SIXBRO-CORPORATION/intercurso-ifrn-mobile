@@ -60,6 +60,12 @@ export const setToastCallback = (callback: (message: string, type: 'success' | '
     toastCallback = callback;
 };
 
+let sessionExpiredCallback: (() => void) | null = null;
+
+export const setSessionExpiredCallback = (callback: (() => void) | null) => {
+    sessionExpiredCallback = callback;
+};
+
 class HttpClient {
 
     private refreshPromise: Promise<string | null> | null = null;
@@ -79,17 +85,28 @@ class HttpClient {
             return null;
         }
 
+        let response: Response;
         try {
-            const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+            response = await fetch(`${API_BASE_URL}/auth/refresh`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ refresh_token: refreshToken }),
             });
+        } catch {
+            return null;
+        }
 
+        if (response.status === 401) {
+            await tokenManager.clearTokens();
+            sessionExpiredCallback?.();
+            return null;
+        }
+
+        try {
             if (!response.ok) {
-                throw new Error('Failed to refresh token');
+                return null;
             }
 
             const data = await response.json();
@@ -97,8 +114,7 @@ class HttpClient {
 
             await tokenManager.setTokens(access_token, refresh_token);
             return access_token;
-        } catch (error) {
-            await tokenManager.clearTokens();
+        } catch {
             return null;
         }
     }
