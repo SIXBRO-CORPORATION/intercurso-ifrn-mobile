@@ -60,11 +60,19 @@ export const setToastCallback = (callback: (message: string, type: 'success' | '
     toastCallback = callback;
 };
 
+let sessionExpiredCallback: (() => void) | null = null;
+
+export const setSessionExpiredCallback = (callback: (() => void) | null) => {
+    sessionExpiredCallback = callback;
+};
+
+type RefreshOutcome = { kind: 'token'; token: string } | { kind: 'signedOut' } | { kind: 'unavailable' };
+
 class HttpClient {
 
-    private refreshPromise: Promise<string | null> | null = null;
+    private refreshPromise: Promise<RefreshOutcome> | null = null;
 
-    private getOrCreateRefreshPromise(): Promise<string | null> {
+    private getOrCreateRefreshPromise(): Promise<RefreshOutcome> {
         if (!this.refreshPromise) {
             this.refreshPromise = this.refreshToken().finally(() => {
                 this.refreshPromise = null;
@@ -73,10 +81,10 @@ class HttpClient {
         return this.refreshPromise;
     }
 
-    private async refreshToken(): Promise<string | null> {
+    private async refreshToken(): Promise<RefreshOutcome> {
         const refreshToken = await tokenManager.getRefreshToken();
         if (!refreshToken) {
-            return null;
+            return { kind: 'signedOut' };
         }
 
         try {
@@ -88,18 +96,23 @@ class HttpClient {
                 body: JSON.stringify({ refresh_token: refreshToken }),
             });
 
+            if (response.status === 401) {
+                await tokenManager.clearTokens();
+                sessionExpiredCallback?.();
+                return { kind: 'signedOut' };
+            }
+
             if (!response.ok) {
-                throw new Error('Failed to refresh token');
+                return { kind: 'unavailable' };
             }
 
             const data = await response.json();
             const { access_token, refresh_token } = data.data;
 
             await tokenManager.setTokens(access_token, refresh_token);
-            return access_token;
-        } catch (error) {
-            await tokenManager.clearTokens();
-            return null;
+            return { kind: 'token', token: access_token };
+        } catch {
+            return { kind: 'unavailable' };
         }
     }
 
@@ -146,10 +159,14 @@ class HttpClient {
                   });
 
             if (response.status === 401 && !skipAuth) {
-                const newToken = await this.getOrCreateRefreshPromise();
+                const refreshed = await this.getOrCreateRefreshPromise();
 
-                if (newToken) {
+                if (refreshed.kind === 'token') {
                     return this.request<T>(endpoint, config);
+                }
+
+                if (refreshed.kind === 'unavailable') {
+                    throw new Error('Session refresh unavailable');
                 }
             }
 

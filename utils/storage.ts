@@ -5,6 +5,7 @@ const KEYS = {
     REFRESH_TOKEN: 'refresh_token',
     PUSH_NOTIFICATIONS_ENABLED: 'push_notifications_enabled',
     PUSH_CLEANUP_PENDING: 'push_cleanup_pending',
+    LAST_USER_NAME: 'last_user_name',
 } as const;
 
 export const tokenManager = {
@@ -57,5 +58,19 @@ export const pushPreference = {
 
     setCleanupPending: (pending: boolean): Promise<void> => {
         return SecureStore.setItemAsync(KEYS.PUSH_CLEANUP_PENDING, String(pending));
+    },
+};
+
+export const lastUserName = {
+    get: (): Promise<string | null> => {
+        return SecureStore.getItemAsync(KEYS.LAST_USER_NAME);
+    },
+
+    set: (name: string): Promise<void> => {
+        return SecureStore.setItemAsync(KEYS.LAST_USER_NAME, name);
+    },
+
+    clear: (): Promise<void> => {
+        return SecureStore.deleteItemAsync(KEYS.LAST_USER_NAME);
     },
 };

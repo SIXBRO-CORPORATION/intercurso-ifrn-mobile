@@ -27,6 +27,13 @@ export const sizes = {
     smallButton: 36,
     icon: 24,
     iconSmall: 20,
+    iconTiny: 16,
+    iconLarge: 28,
+    iconPerk: 22,
+    iconPanel: 26,
+    requestIcon: 56,
+    panelIcon: 52,
+    avatarLarge: 64,
     handle: { width: 36, height: 5 },
     toast: 64,
 } as const;

@@ -45,13 +45,20 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 - **Fluxo 1, Descoberta:** mergeado (mobile PR #2 em `refactor/design-v2`; backend PR #87 em `main`).
   - Para testar com dados é preciso backend com temporada: produção (`.env`) não tem nenhuma. Opção local: `compose.dev.yml` + `seeds/dev_seed.py`.
   - O `android/` precisa de `npx expo prebuild --platform android` antes do dev build, para o splash novo entrar.
-- **Fluxo 2, Ao vivo:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
-  - Mobile só (sem `+ BACK`): `feat/v2-f2-live` → `refactor/design-v2`. Canal com estados (conectando, ao vivo, reconectando,
+- **Fluxo 2, Ao vivo:** mergeado (mobile PR #4 em `refactor/design-v2`).
+  - Mobile só (sem `+ BACK`). Canal com estados (conectando, ao vivo, reconectando,
     falhou, rede cheia), topo ao vivo, Lances em duas colunas, Elencos com gols e cartões, vôlei por sets, pênaltis, apito final.
   - Para testar: backend local com uma partida `IN_PROGRESS` e a mesa (gestão) registrando lances. Rede cheia: baixar
     `DEFAULT_MAX_REQUESTS` em `core/realtime/ip_rate_limiter.py` no backend local.
-- **Próximo:** fluxo 3 (seção `t3` do protótipo), plano primeiro.
-- **Ordem restante:** 3–8, M5, M3, M4, M1, M2, M6, 9.
+- **Fluxo 3, Entrar quando precisar:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
+  - Backend `feat/v2-f3-login` → `main`: callback mobile volta ao app com `?erro=` em vez de 400 JSON.
+  - Mobile `feat/v2-f3-login` → `refactor/design-v2`: `features/auth` (sheet de pedido com variantes por ação, sessão
+    expirada, erro do SUAP e sem rede via `expo-network`), `features/profile` (Você sem conta, skeleton, com conta, sair).
+    Sessão só expira no 401 do `/auth/refresh`; queda de rede não desloga mais.
+  - Precisa de dev build novo (`expo-network` é nativo).
+  - Escopo combinado: conquistas, selos e foto ficam para o fluxo 9; "Me avise" e sino pedem login mas a ação chega
+    no fluxo 8; "Inscrever" pede login e abre a aba Você até o fluxo 4; a engrenagem do Você abre "Sair da conta?" até os Ajustes (fluxo 8).
+- **Ordem restante:** 4–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
 
@@ -107,3 +114,12 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - GET duplicado na abertura da partida ao vivo;
   - `BUMP_SCALE`/`BUMP_MS` fora dos tokens de movimento; `hooks/useRealtime.ts` passou de 200 linhas;
   - a passagem de verde para cinza no apito é instantânea (o protótipo pede 600 ms).
+- Menores adiados da revisão do fluxo 3:
+  - o sheet de sessão expirada pode abrir com a frase genérica e trocar para "Entre de novo, {nome}" (nome lido depois);
+  - pedido novo com o sheet aberto mantém a origem do morph do primeiro botão;
+  - ação que expira no meio mostra o toast genérico de erro junto com o sheet;
+  - expiração da sessão não mexe no cache (regra 15); o login seguinte invalida;
+  - `lastUserName.clear()` fora do `finally` no logout;
+  - botão travado/desabilitado não é anunciado como desabilitado ao leitor de tela;
+  - medidas soltas no `you-skeleton` (mesmo padrão dos outros skeletons);
+  - "Entrar com SUAP" da aba Você não trava sem rede (o do sheet trava).

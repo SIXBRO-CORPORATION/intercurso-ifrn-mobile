@@ -6,6 +6,10 @@ export function matchMorphId(matchId: string, surface: MatchSurface): string {
     return `${surface}:match-${matchId}`;
 }
 
+export function matchNotifyMorphId(matchId: string): string {
+    return `notify:match-${matchId}`;
+}
+
 export function matchHref(matchId: string): string {
     return `/match/${matchId}`;
 }

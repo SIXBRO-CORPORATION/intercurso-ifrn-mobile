@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useReactNavigationDevTools } from '@dev-plugins/react-navigation';
 import { useReactQueryDevTools } from '@dev-plugins/react-query';
 import { MorphProvider } from '@/components/motion';
+import { LoginRequestProvider } from '@/features/auth';
 import { AuthProvider } from '@/hooks/useAuth';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
@@ -30,11 +31,13 @@ export function RootShell() {
                         <ToastProvider>
                             <AuthProvider>
                                 <MorphProvider>
-                                    <StatusBar style="light" />
-                                    <SplashGate />
-                                    <PushNotificationListener />
-                                    <RootNavigator />
-                                    <SplashOverlay />
+                                    <LoginRequestProvider>
+                                        <StatusBar style="light" />
+                                        <SplashGate />
+                                        <PushNotificationListener />
+                                        <RootNavigator />
+                                        <SplashOverlay />
+                                    </LoginRequestProvider>
                                 </MorphProvider>
                             </AuthProvider>
                         </ToastProvider>

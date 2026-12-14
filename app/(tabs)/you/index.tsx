@@ -1,5 +1,5 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { YouScreen } from '@/features/profile';
 
 export default function Route() {
-    return <ComingSoonScreen title="Você" />;
+    return <YouScreen />;
 }
