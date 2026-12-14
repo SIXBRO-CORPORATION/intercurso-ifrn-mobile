@@ -4,7 +4,8 @@ import { ThemeProvider } from 'expo-router/react-navigation';
 import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { StatusBar } from 'expo-status-bar';
+import { MorphProvider } from '@/components/motion';
 import { QueryProvider } from '@/providers/QueryProvider';
 import * as SplashScreen from 'expo-splash-screen';
 import { useReactNavigationDevTools } from '@dev-plugins/react-navigation';
@@ -14,7 +15,7 @@ import { ToastProvider, useToast } from '@/providers/ToastProvider';
 import { pushNotificationService, type RemoteMessage } from '@/services/notification.service';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/QueryClient';
-import { fonts, navigationTheme } from '@/theme';
+import { colors, fonts, navigationTheme } from '@/theme';
 
 export {
     ErrorBoundary,
@@ -111,45 +112,41 @@ function PushNotificationListener() {
 }
 
 function RootNavigator() {
-    const { isInitializing, isAuthenticated, hasEnteredAsVisitor } = useAuth();
+    const { isInitializing } = useAuth();
 
     if (isInitializing) {
         return null;
     }
 
-    const canEnterApp = isAuthenticated || hasEnteredAsVisitor;
-
+    // Leitura é pública (ADR 0004): todo mundo entra direto nas abas; o login nasce de uma ação.
     return (
-        <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Protected guard={!canEnterApp}>
-                <Stack.Screen name="welcome" />
-            </Stack.Protected>
-            <Stack.Protected guard={canEnterApp}>
-                <Stack.Screen name="(tabs)" />
-            </Stack.Protected>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+            <Stack.Screen name="(tabs)" />
         </Stack>
     );
 }
 
 function RootLayoutNav() {
     const navigationRef = useNavigationContainerRef();
-    useReactNavigationDevTools(navigationRef);
+    // O plugin de devtools tipa o ref com a cópia própria do react-navigation; em runtime é o mesmo objeto.
+    useReactNavigationDevTools(navigationRef as unknown as Parameters<typeof useReactNavigationDevTools>[0]);
     useReactQueryDevTools(queryClient);
 
     return (
-        <GestureHandlerRootView style={{ flex: 1 }}>
+        <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
             <SafeAreaProvider>
                 <ThemeProvider value={navigationTheme}>
                     <QueryProvider>
-                        <BottomSheetModalProvider>
-                            <ToastProvider>
-                                <AuthProvider>
+                        <ToastProvider>
+                            <AuthProvider>
+                                <MorphProvider>
+                                    <StatusBar style="light" />
                                     <SplashGate />
                                     <PushNotificationListener />
                                     <RootNavigator />
-                                </AuthProvider>
-                            </ToastProvider>
-                        </BottomSheetModalProvider>
+                                </MorphProvider>
+                            </AuthProvider>
+                        </ToastProvider>
                     </QueryProvider>
                 </ThemeProvider>
             </SafeAreaProvider>

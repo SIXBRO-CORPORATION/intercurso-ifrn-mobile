@@ -1,0 +1,18 @@
+export const sizes = {
+    hit: 44,
+    hitMonitor: 56,
+    button: 52,
+    buttonSecondary: 48,
+    holdButton: 72,
+    iconButton: 36,
+    rowSimple: 56,
+    row: 64,
+    chip: 32,
+    tabBar: 84,
+    tabIcon: 26,
+    avatar: 40,
+    icon: 24,
+    iconSmall: 20,
+    handle: { width: 36, height: 5 },
+    toast: 64,
+} as const;

@@ -1,47 +1,49 @@
+import {
+    Figtree_400Regular,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    Figtree_800ExtraBold,
+} from '@expo-google-fonts/figtree';
 import type { TextStyle } from 'react-native';
-import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
-import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
-import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
-import { colors } from './colors';
 
 export const fonts = {
-    Poppins_400Regular,
-    Poppins_500Medium,
-    Poppins_700Bold,
+    Figtree_400Regular,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    Figtree_800ExtraBold,
 };
 
+// Pesos do DS: 400, 600, 700 e 800.
+// No Android o peso vem do arquivo da fonte, não de fontWeight: cada peso é uma família.
 export const fontFamily = {
-    regular: 'Poppins_400Regular',
-    medium: 'Poppins_500Medium',
-    bold: 'Poppins_700Bold',
+    regular: 'Figtree_400Regular',
+    semibold: 'Figtree_600SemiBold',
+    bold: 'Figtree_700Bold',
+    extrabold: 'Figtree_800ExtraBold',
 } as const;
 
+const em = (size: number, value: number) => size * value;
+
 export const textStyles = {
-    largeTitle: { fontFamily: fontFamily.bold, fontSize: 28, lineHeight: 34, color: colors.ink },
-    title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, color: colors.ink },
-    heading: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 26, color: colors.ink },
-    section: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 24, color: colors.ink },
-    bodyLg: { fontFamily: fontFamily.medium, fontSize: 16, lineHeight: 24, color: colors.ink },
-    body: { fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 22, color: colors.ink },
-    bodySm: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20, color: colors.ink },
-    label: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 18, color: colors.ink },
-    caption: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
-    overline: {
-        fontFamily: fontFamily.bold,
-        fontSize: 11,
-        lineHeight: 14,
-        letterSpacing: 1.6,
-        color: colors.textSecondary,
-        textTransform: 'uppercase',
-    },
-    button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 24, color: colors.surface },
-    timer: {
-        fontFamily: fontFamily.bold,
-        fontSize: 20,
-        lineHeight: 24,
-        color: colors.ink,
-        fontVariant: ['tabular-nums'],
-    },
+    display: { fontFamily: fontFamily.extrabold, fontSize: 34, lineHeight: 40, letterSpacing: em(34, -0.02) },
+    title: { fontFamily: fontFamily.extrabold, fontSize: 28, lineHeight: 34, letterSpacing: em(28, -0.02) },
+    headline: { fontFamily: fontFamily.extrabold, fontSize: 22, lineHeight: 26 },
+    section: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 22 },
+    bodyStrong: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20 },
+    body: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20 },
+    bodyRegular: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21 },
+    callout: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 19 },
+    subtitle: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
+    subtitleStrong: { fontFamily: fontFamily.bold, fontSize: 13, lineHeight: 18 },
+    footnote: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19 },
+    caption: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16 },
+    captionStrong: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
+    label: { fontFamily: fontFamily.extrabold, fontSize: 13, lineHeight: 16, letterSpacing: em(13, 0.08), textTransform: 'uppercase' },
+    badge: { fontFamily: fontFamily.bold, fontSize: 11, lineHeight: 14, letterSpacing: em(11, 0.04) },
+    tab: { fontFamily: fontFamily.semibold, fontSize: 10, lineHeight: 12 },
+    button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20 },
+    buttonLarge: { fontFamily: fontFamily.extrabold, fontSize: 18, lineHeight: 22 },
+    score: { fontFamily: fontFamily.extrabold, fontSize: 64, lineHeight: 68, letterSpacing: em(64, -0.04), fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
-export type TextStyleVariant = keyof typeof textStyles;
+export type TextVariant = keyof typeof textStyles;
