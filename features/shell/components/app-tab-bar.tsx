@@ -29,7 +29,6 @@ export function useTabs() {
 
 export function AppTabBar({ state, navigation }: BottomTabBarProps) {
     const items = useTabs();
-    const isMonitor = useIsMonitor();
     const activeKey = state.routes[state.index]?.name ?? '';
 
     const handleSelect = (key: string) => {
@@ -39,5 +38,5 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
         if (activeKey !== key && !event.defaultPrevented) navigation.navigate(key);
     };
 
-    return <TabBar items={items} activeKey={activeKey} onSelect={handleSelect} activeColor={isMonitor ? 'monitor' : 'text'} />;
+    return <TabBar items={items} activeKey={activeKey} onSelect={handleSelect} />;
 }

@@ -9,7 +9,7 @@ export const radius = {
     r20: 20,
     r24: 24,
     r28: 28,
-    // Sheet flutuante acompanha o canto do aparelho (telas dos fluxos); painel fixo usa r28 (DS).
+    // Sheet flutuante acompanha o canto do aparelho, como nas telas.
     sheet: 40,
     pill: 999,
 } as const;

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, sizes, spacing, type ColorToken } from '@/theme';
+import { colors, sizes, spacing } from '@/theme';
 import { Icon, type IconName } from './icon/icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -16,21 +16,19 @@ type TabBarProps = {
     items: TabBarItem[];
     activeKey: string;
     onSelect: (key: string) => void;
-    // Cor da aba ativa: branco por padrão; o modo monitor usa amarelo (DS).
-    activeColor?: ColorToken;
 };
 
 // Conteúdo da barra no protótipo: 84 de altura menos a área do indicador de gestos.
 export const TAB_BAR_CONTENT_HEIGHT = 54;
 
-export function TabBar({ items, activeKey, onSelect, activeColor = 'text' }: TabBarProps) {
+export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
     const insets = useSafeAreaInsets();
 
     return (
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.s8) }]} accessibilityRole="tablist">
             {items.map((item) => {
                 const active = item.key === activeKey;
-                const color = active ? colors[activeColor] : colors.textFaint;
+                const color = active ? colors.text : colors.textFaint;
                 return (
                     <Pressable
                         key={item.key}

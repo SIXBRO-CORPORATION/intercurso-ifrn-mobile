@@ -1,4 +1,4 @@
-// Paleta da aba DS do protótipo (regra 60-30-10). Verde = acontecendo agora; amarelo = modo monitor;
+// Paleta do protótipo (aba DS conferida contra as telas; em conflito valem as telas) (regra 60-30-10). Verde = acontecendo agora; amarelo = modo monitor;
 // vermelho = cartão vermelho, erro e ação destrutiva. Token novo entra no DS primeiro.
 export const colors = {
     bg: '#0e100f',

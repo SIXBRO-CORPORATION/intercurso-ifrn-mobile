@@ -19,7 +19,7 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 4. **Protótipo:** artifact `78b1d5d2-9e2d-4818-9486-5837d32d5b91` (claude.ai). Arquivos de ~1 MB: baixe uma vez
    (`read_file` com `paths`) e extraia **só a `<section id="tX|mX">` do fluxo** com script; não leia o HTML inteiro.
    Seções: `ds` (design system: cores, tipo, raios, medidas, componentes, escrita), `t1`…`t9` (aluno), `m1`…`m6`, `x1`, `x2`, `android`.
-   **`ds` manda nos tokens:** `theme/` espelha essa seção; token novo entra no DS primeiro. Resumo: `project/Resumo do projeto - Intercurso App.md`;
+   **As telas são a fonte da verdade.** `ds` resume os tokens; se ele divergir das telas, valem as telas. Resumo: `project/Resumo do projeto - Intercurso App.md`;
    mapa tela → arquivo do backend: `project/github.md`.
 5. **Reuse antes de criar:** procure em `components/ui`, `components/motion` e `features/*/components`.
 6. **Busca ampla** ("onde isso é usado?") → subagente `Explore`, que devolve só a conclusão.
