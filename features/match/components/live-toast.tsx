@@ -14,6 +14,8 @@ const TOP_GAP = 4;
 const SHADOW_OPACITY = 0.4;
 const SHADOW_RADIUS = 24;
 const SHADOW_OFFSET = 8;
+// Acima do conteúdo rolável e do botão fixo de compartilhar.
+const TOAST_LAYER = 5;
 
 // Aviso da partida ao vivo: desce do topo (gol em verde, correção e reconexão em cinza).
 export function LiveToast({ data }: { data: LiveToastData | null }) {
@@ -47,7 +49,7 @@ export function LiveToast({ data }: { data: LiveToastData | null }) {
                     {shown.title}
                 </Text>
             ) : null}
-            <Text variant="toastText" color={color} numberOfLines={1}>
+            <Text variant="toastText" color={color} numberOfLines={1} style={styles.text}>
                 {shown.text}
             </Text>
         </Animated.View>
@@ -70,7 +72,10 @@ const styles = StyleSheet.create({
         shadowRadius: SHADOW_RADIUS,
         shadowOffset: { width: 0, height: SHADOW_OFFSET },
         elevation: SHADOW_OFFSET,
-        zIndex: 5,
+        zIndex: TOAST_LAYER,
+    },
+    text: {
+        flexShrink: 1,
     },
     live: {
         backgroundColor: colors.live,

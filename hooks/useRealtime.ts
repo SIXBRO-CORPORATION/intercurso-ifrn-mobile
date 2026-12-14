@@ -65,6 +65,8 @@ const MATCH_FAILED_AFTER_MS = 30000;
 // Rede cheia: consulta pública a cada 15 s e uma nova tentativa de canal a cada 60 s.
 const CROWDED_POLL_MS = 15000;
 const CROWDED_RETRY_MS = 60000;
+// Duas vezes o batimento do backend (15 s) sem notícia do canal: caiu.
+const MATCH_SILENCE_MS = 35000;
 const HEARTBEAT_EVENT = 'heartbeat';
 
 type MatchLiveHandler = (change: LiveMatchChange) => void;
@@ -96,21 +98,28 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
 
         const detailKey = queryKeys.matches.detail(matchId);
         let mounted = true;
+        // Cada tentativa de conexão tem um número; a que não é mais a atual para em cada await e
+        // ignora os próprios eventos. Sem isso, duas tentativas juntas abrem dois canais e um vaza.
+        let generation = 0;
         let attempt = 0;
         let lostAt: number | null = null;
         let crowded = false;
         let closeConnection: (() => void) | null = null;
         let timer: ReturnType<typeof setTimeout> | null = null;
         let pollTimer: ReturnType<typeof setInterval> | null = null;
+        let watchdog: ReturnType<typeof setTimeout> | null = null;
 
         const clearTimers = () => {
             if (timer) clearTimeout(timer);
             if (pollTimer) clearInterval(pollTimer);
+            if (watchdog) clearTimeout(watchdog);
             timer = null;
             pollTimer = null;
+            watchdog = null;
         };
 
         const disconnect = () => {
+            generation += 1;
             closeConnection?.();
             closeConnection = null;
         };
@@ -148,11 +157,22 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
         const scheduleReconnect = () => {
             if (!mounted) return;
             disconnect();
+            if (timer) clearTimeout(timer);
+            if (watchdog) clearTimeout(watchdog);
             lostAt ??= Date.now();
             setState(Date.now() - lostAt >= MATCH_FAILED_AFTER_MS ? 'failed' : 'reconnecting');
             const delay = Math.min(RECONNECT_BASE_DELAY_MS * 2 ** attempt, MATCH_RECONNECT_MAX_DELAY_MS);
             attempt += 1;
             timer = setTimeout(connect, delay);
+        };
+
+        // Rede que troca (Wi-Fi ↔ 4G) pode deixar o canal meio aberto, sem erro. O backend manda batimento a cada
+        // 15 s; sem nada por 35 s (ou uma tentativa que não termina), o canal é dado como caído.
+        const armWatchdog = (owner: number) => {
+            if (watchdog) clearTimeout(watchdog);
+            watchdog = setTimeout(() => {
+                if (owner === generation) scheduleReconnect();
+            }, MATCH_SILENCE_MS);
         };
 
         const enterCrowded = () => {
@@ -165,33 +185,50 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             timer = setTimeout(connect, CROWDED_RETRY_MS);
         };
 
+        // O canal só vale como aberto no primeiro sinal de vida: com a rede cheia o backend aceita a conexão
+        // e logo manda o erro, e a tela não pode piscar entre "ao vivo" e "rede cheia".
+        const confirmOpen = () => {
+            if (lostAt !== null) setReconnectedAt(Date.now());
+            if (crowded && pollTimer) clearInterval(pollTimer);
+            pollTimer = null;
+            attempt = 0;
+            lostAt = null;
+            crowded = false;
+            setState('open');
+        };
+
         const connect = async () => {
             if (!mounted) return;
-            clearTimers();
+            disconnect();
+            const owner = generation;
+            const current = () => mounted && owner === generation;
+            if (timer) clearTimeout(timer);
+            timer = null;
             if (lostAt === null && !crowded) setState('connecting');
+            armWatchdog(owner);
 
-            if (!(await sync()) || !mounted) return;
+            if (!(await sync()) || !current()) return;
 
             try {
                 const { ticket } = await realtimeService.issueTicket('match', matchId);
-                if (!mounted) return;
+                if (!current()) return;
 
                 const url = `${API_BASE_URL}/match/${matchId}/live?ticket=${encodeURIComponent(ticket)}`;
                 closeConnection = openSseConnection(url, {
                     onOpen: () => {
-                        if (!mounted) return;
-                        if (lostAt !== null) setReconnectedAt(Date.now());
-                        attempt = 0;
-                        lostAt = null;
-                        crowded = false;
-                        setState('open');
+                        if (!current()) return;
+                        armWatchdog(owner);
+                        if (!crowded) confirmOpen();
                     },
                     onEvent: (event) => {
-                        if (!mounted || event.event === HEARTBEAT_EVENT) return;
+                        if (!current()) return;
+                        armWatchdog(owner);
                         if (event.event === 'error') {
                             if (isConnectionLimit(event.data)) enterCrowded();
                             return;
                         }
+                        if (crowded) confirmOpen();
+                        if (event.event === HEARTBEAT_EVENT) return;
                         try {
                             const payload: RealtimeMatchEventPayload = JSON.parse(event.data);
                             if (payload.match) apply(payload.event, payload.match);
@@ -200,10 +237,15 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
                             console.error('Falha ao processar evento em tempo real:', error);
                         }
                     },
-                    onError: scheduleReconnect,
-                    onClose: scheduleReconnect,
+                    onError: () => {
+                        if (current()) scheduleReconnect();
+                    },
+                    onClose: () => {
+                        if (current()) scheduleReconnect();
+                    },
                 });
             } catch (error) {
+                if (!current()) return;
                 if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS) {
                     enterCrowded();
                     return;
@@ -213,21 +255,33 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             }
         };
 
-        const retryNow = () => {
+        // Volta do segundo plano (ou toque em "Toque para recarregar"): o que aconteceu fora entra como
+        // "enquanto você estava fora", e a tela mostra na hora que está reconectando.
+        const reconnectNow = () => {
             if (!mounted) return;
+            clearTimers();
             attempt = 0;
-            disconnect();
+            crowded = false;
+            lostAt = Date.now();
+            setState('reconnecting');
             connect();
         };
-        retryRef.current = retryNow;
+        retryRef.current = reconnectNow;
 
         connect();
 
-        let appState = AppState.currentState;
+        // Só o segundo plano de verdade derruba o canal: no iOS puxar a central de controle passa por
+        // "inactive" e o canal continua bom. Em segundo plano nada fica tentando conectar.
+        let backgrounded = false;
         const appStateSubscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
-            const cameToForeground = /inactive|background/.test(appState) && nextState === 'active';
-            appState = nextState;
-            if (cameToForeground) retryNow();
+            if (nextState === 'background') {
+                clearTimers();
+                disconnect();
+                backgrounded = true;
+            } else if (nextState === 'active' && backgrounded) {
+                backgrounded = false;
+                reconnectNow();
+            }
         });
 
         return () => {
