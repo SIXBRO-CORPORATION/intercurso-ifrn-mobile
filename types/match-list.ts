@@ -12,6 +12,7 @@ export interface MatchListItemResponse {
     match_category: MatchCategory;
     status: MatchStatus;
     scheduled_date?: string | null;
+    location?: string | null;
     team1?: MatchTeamResponse | null;
     team2?: MatchTeamResponse | null;
     winner_id?: string | null;
@@ -31,6 +32,7 @@ export interface MatchListFilters {
     seasonId: string;
     modalityId?: string;
     status?: MatchStatus;
+    matchType?: MatchType;
     dateFrom?: string;
     dateTo?: string;
 }

@@ -38,6 +38,9 @@ export const queryKeys = {
         all: ['matches'] as const,
         lists: () => ['matches', 'list'] as const,
         list: (filters?: MatchListFilters) => ['matches', 'list', filters ?? {}] as const,
+        // Lista simples (não infinita): fica fora de lists() para o realtime não confundir os formatos.
+        ranges: () => ['matches', 'range'] as const,
+        range: (filters: MatchListFilters) => ['matches', 'range', filters] as const,
         detail: (matchId: string) => ['matches', 'detail', matchId] as const,
     },
 } as const;
