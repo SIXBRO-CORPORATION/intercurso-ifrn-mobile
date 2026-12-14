@@ -5,7 +5,7 @@ import { Icon, type IconName } from './icon/icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
-type ButtonVariant = 'primary' | 'live' | 'secondary' | 'monitor' | 'danger' | 'text';
+type ButtonVariant = 'primary' | 'live' | 'secondary' | 'monitor' | 'danger' | 'blocked' | 'text';
 
 type ButtonProps = {
     label: string;
@@ -25,6 +25,7 @@ const palette: Record<ButtonVariant, { bg: ColorToken; fg: ColorToken }> = {
     secondary: { bg: 'field', fg: 'text' },
     monitor: { bg: 'monitor', fg: 'onLight' },
     danger: { bg: 'dangerButton', fg: 'onDanger' },
+    blocked: { bg: 'raisedAlt', fg: 'textFaint' },
     text: { bg: 'transparent', fg: 'textSoft' },
 };
 
@@ -41,7 +42,7 @@ export function Button({
 }: ButtonProps) {
     const { bg, fg } = palette[variant];
     const isSecondary = variant === 'secondary' || variant === 'text';
-    const inactive = disabled || pending;
+    const inactive = disabled || pending || variant === 'blocked';
 
     return (
         <Pressable
