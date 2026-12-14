@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { colors, haptics, motion, sizes, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icon/icon';
 import { Text } from './text';
@@ -52,7 +52,9 @@ export function HoldButton({
             runOnJS(onConfirm)();
         })
         .onFinalize((_event, success) => {
-            if (!success) progress.value = withTiming(0, { duration: motion.duration.base });
+            // Confirmado: a barra cheia fica um instante como resposta, depois esvazia.
+            const delay = success ? 600 : 0;
+            progress.value = withDelay(delay, withTiming(0, { duration: motion.duration.base }));
         });
 
     const fillStyle = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));

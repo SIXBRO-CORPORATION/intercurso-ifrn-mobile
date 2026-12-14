@@ -25,7 +25,7 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps) {
     const insets = useSafeAreaInsets();
 
     return (
-        <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.s8) }]} accessibilityRole="tabbar">
+        <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.s8) }]} accessibilityRole="tablist">
             {items.map((item) => {
                 const active = item.key === activeKey;
                 const color = active ? colors.text : colors.textFaint;
