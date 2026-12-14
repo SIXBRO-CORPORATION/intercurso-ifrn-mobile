@@ -56,6 +56,7 @@ export const textStyles = {
     dayNumberStrong: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20 },
     // Sigla do curso no escudo pequeno (26) e grande (64); "?" do lugar a definir.
     markSmall: { fontFamily: fontFamily.bold, fontSize: 10, lineHeight: 12 },
+    markMedium: { fontFamily: fontFamily.bold, fontSize: 12, lineHeight: 14 },
     markLarge: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 24 },
     markUnknown: { fontFamily: fontFamily.semibold, fontSize: 22, lineHeight: 26 },
     // Placar do card ao vivo do Início.

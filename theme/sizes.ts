@@ -12,6 +12,7 @@ export const sizes = {
     tabIcon: 26,
     avatar: 40,
     teamMark: 26,
+    teamMarkMedium: 36,
     teamMarkLarge: 64,
     liveCard: 268,
     rowTimeColumn: 52,

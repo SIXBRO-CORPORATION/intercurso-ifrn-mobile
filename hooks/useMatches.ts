@@ -243,3 +243,16 @@ export function useNextMatch(seasonId: string | undefined, after: string, modali
 export function useSeasonFinals(seasonId: string | undefined) {
     return useMatchesInRange({ seasonId: seasonId ?? '', matchType: 'FINAL', status: 'FINISHED' }, !!seasonId);
 }
+
+// "42 jogos em 3 semanas": quantos jogos terminaram e quando foi o primeiro (a lista vem em ordem cronológica).
+export function useSeasonMatchStats(seasonId: string | undefined) {
+    const filters: MatchListFilters = { seasonId: seasonId ?? '', status: 'FINISHED' };
+    return useQuery({
+        queryKey: [...queryKeys.matches.range(filters), 'stats'] as const,
+        queryFn: async ({ signal }) => {
+            const page = await matchService.listMatches(filters, 1, 1, signal);
+            return { total: page.total, firstDate: page.items[0]?.scheduled_date ?? null };
+        },
+        enabled: !!seasonId,
+    });
+}
