@@ -4,6 +4,7 @@ import { colors, sizes, spacing } from '@/theme';
 import { UserRoleLabel } from '@/types/enums';
 import type { User } from '@/types/user';
 import { campusName } from '@/utils/campus-label';
+import { displayName } from '@/utils/person-name';
 import { teamInitials } from '@/utils/team-initials';
 import { YouFirstSeasonPill } from './you-first-season-pill';
 
@@ -21,7 +22,7 @@ export function YouHeader({ user, firstSeason }: { user: User; firstSeason: bool
                 <Avatar initials={teamInitials(user.name)} size={sizes.avatarProfile} />
             </View>
             <Text variant="profileName" numberOfLines={2} style={styles.name}>
-                {user.name}
+                {displayName(user.name)}
             </Text>
             <View style={styles.meta}>
                 {place ? (

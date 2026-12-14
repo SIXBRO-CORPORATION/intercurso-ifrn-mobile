@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { colors, sizes } from '@/theme';
+import { colors, opacity, sizes } from '@/theme';
 
 export function YouGlow() {
     return (
@@ -8,8 +8,8 @@ export function YouGlow() {
             <Svg width="100%" height="100%">
                 <Defs>
                     <RadialGradient id="you-glow" cx="50%" cy="0%" rx="90%" ry="70%">
-                        <Stop offset="0" stopColor={colors.liveGlow} />
-                        <Stop offset="0.7" stopColor={colors.liveGlowClear} />
+                        <Stop offset="0" stopColor={colors.live} stopOpacity={opacity.glow} />
+                        <Stop offset="0.7" stopColor={colors.live} stopOpacity={opacity.clear} />
                     </RadialGradient>
                 </Defs>
                 <Rect width="100%" height="100%" fill="url(#you-glow)" />
