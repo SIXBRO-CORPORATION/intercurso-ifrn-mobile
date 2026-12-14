@@ -114,3 +114,12 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - GET duplicado na abertura da partida ao vivo;
   - `BUMP_SCALE`/`BUMP_MS` fora dos tokens de movimento; `hooks/useRealtime.ts` passou de 200 linhas;
   - a passagem de verde para cinza no apito é instantânea (o protótipo pede 600 ms).
+- Menores adiados da revisão do fluxo 3:
+  - o sheet de sessão expirada pode abrir com a frase genérica e trocar para "Entre de novo, {nome}" (nome lido depois);
+  - pedido novo com o sheet aberto mantém a origem do morph do primeiro botão;
+  - ação que expira no meio mostra o toast genérico de erro junto com o sheet;
+  - expiração da sessão não mexe no cache (regra 15); o login seguinte invalida;
+  - `lastUserName.clear()` fora do `finally` no logout;
+  - botão travado/desabilitado não é anunciado como desabilitado ao leitor de tela;
+  - medidas soltas no `you-skeleton` (mesmo padrão dos outros skeletons);
+  - "Entrar com SUAP" da aba Você não trava sem rede (o do sheet trava).
