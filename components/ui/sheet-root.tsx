@@ -27,14 +27,14 @@ type SheetProps = {
     visible: boolean;
     onClose: () => void;
     originId?: string;
+    placement?: 'floating' | 'docked';
     children: ReactNode;
 };
 
 const DISMISS_DISTANCE = 120;
 const DISMISS_VELOCITY = 800;
-const SHELL_PADDING = spacing.s10 + spacing.s24;
 
-export function SheetRoot({ visible, onClose, originId, children }: SheetProps) {
+export function SheetRoot({ visible, onClose, originId, placement = 'floating', children }: SheetProps) {
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const reducedMotion = useReducedMotion();
@@ -45,18 +45,24 @@ export function SheetRoot({ visible, onClose, originId, children }: SheetProps) 
     const [ready, setReady] = useState(false);
     const drag = useSharedValue(0);
 
-    const maxHeight = window.height - insets.top - insets.bottom - spacing.s8 * 2;
+    const docked = placement === 'docked';
+    const bottomPadding = docked ? spacing.s34 + insets.bottom : spacing.s24;
+    const maxHeight = docked
+        ? window.height - insets.top - spacing.s8
+        : window.height - insets.top - insets.bottom - spacing.s8 * 2;
     const height = Math.min(contentHeight, maxHeight);
     const clamped = contentHeight > maxHeight;
 
     const duration = reducedMotion ? motion.duration.fast : motion.duration.morph;
     const timing = { duration, easing: motion.easing.standard, reduceMotion: ReduceMotion.Never };
-    const frame: Rect = {
-        x: spacing.s8,
-        y: window.height - insets.bottom - spacing.s8 - height,
-        width: window.width - spacing.s8 * 2,
-        height,
-    };
+    const frame: Rect = docked
+        ? { x: 0, y: window.height - height, width: window.width, height }
+        : {
+              x: spacing.s8,
+              y: window.height - insets.bottom - spacing.s8 - height,
+              width: window.width - spacing.s8 * 2,
+              height,
+          };
     const from: Rect = reducedMotion ? frame : (origin ?? { x: frame.x, y: window.height, width: frame.width, height });
     const fadeOnly = reducedMotion || origin !== null;
 
@@ -131,7 +137,7 @@ export function SheetRoot({ visible, onClose, originId, children }: SheetProps) 
             top: rect.y + drag.value,
             width: rect.width,
             height: height > 0 ? rect.height : undefined,
-            borderRadius: lerp(radius.card, radius.sheet, progress.value),
+            borderRadius: docked ? 0 : lerp(radius.card, radius.sheet, progress.value),
             opacity: fadeOnly ? shellOpacity(progress.value) : 1,
         };
     });
@@ -150,11 +156,19 @@ export function SheetRoot({ visible, onClose, originId, children }: SheetProps) 
                     <NativePressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
                 </Animated.View>
                 <GestureDetector gesture={pan}>
-                    <Animated.View style={[styles.shell, shellStyle, height === 0 && styles.measuring]}>
+                    <Animated.View
+                        style={[
+                            styles.shell,
+                            docked && styles.docked,
+                            { paddingBottom: bottomPadding },
+                            shellStyle,
+                            height === 0 && styles.measuring,
+                        ]}
+                    >
                         <ScrollView scrollEnabled={clamped} bounces={false} showsVerticalScrollIndicator={clamped}>
                             <Animated.View
                                 style={contentStyle}
-                                onLayout={(event) => setContentHeight(event.nativeEvent.layout.height + SHELL_PADDING)}
+                                onLayout={(event) => setContentHeight(event.nativeEvent.layout.height + spacing.s10 + bottomPadding)}
                             >
                                 <View style={styles.handle} />
                                 {children}
@@ -180,7 +194,13 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         paddingTop: spacing.s10,
         paddingHorizontal: spacing.s20,
-        paddingBottom: spacing.s24,
+    },
+    docked: {
+        backgroundColor: colors.surface,
+        borderTopLeftRadius: radius.r28,
+        borderTopRightRadius: radius.r28,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: colors.raisedAlt,
     },
     measuring: {
         opacity: 0,

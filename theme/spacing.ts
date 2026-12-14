@@ -13,6 +13,7 @@ export const spacing = {
     s24: 24,
     s28: 28,
     s32: 32,
+    s34: 34,
     s40: 40,
     s44: 44,
     screen: 20,
