@@ -1,5 +1,5 @@
-// Paleta do protótipo (regra 60-30-10). Verde = acontecendo agora; amarelo = modo monitor; vermelho = só cartão
-// vermelho e erro crítico.
+// Paleta da aba DS do protótipo (regra 60-30-10). Verde = acontecendo agora; amarelo = modo monitor;
+// vermelho = cartão vermelho, erro e ação destrutiva. Token novo entra no DS primeiro.
 export const colors = {
     bg: '#0e100f',
     surface: '#171a18',
@@ -11,8 +11,10 @@ export const colors = {
     sheet: '#1c1f1d',
     skeleton: '#1c1f1d',
     border: '#1f2321',
-    divider: '#1c201e',
+    divider: '#262a27',
+    borderStrong: '#3a3f3c',
     handle: '#3a3f3c',
+    goat: '#050605',
     text: '#f3f5f4',
     textSoft: '#c9cfcb',
     textMuted: '#a9b0ac',
@@ -21,9 +23,19 @@ export const colors = {
     live: '#34d27b',
     onLive: '#04140a',
     liveDim: '#2a3a31',
+    liveTint: '#1f3a2a',
+    liveDark: '#0b6e38',
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',
+    dangerButton: '#c42b22',
+    onDanger: '#ffffff',
+    dangerText: '#ff8a80',
+    dangerTint: 'rgba(255,105,97,0.14)',
+    medalGold: '#f5c84b',
+    medalSilver: '#c9cfcb',
+    medalBronze: '#d39a5e',
+    shieldNeutral: '#262a27',
     onLight: '#0e100f',
     scrim: 'rgba(0,0,0,0.55)',
     tabBar: 'rgba(14,16,15,0.94)',
@@ -32,3 +44,21 @@ export const colors = {
 } as const;
 
 export type ColorToken = keyof typeof colors;
+
+// Escudos dos cursos: tons escuros de mesma luminosidade, para nenhum curso chamar mais atenção.
+// Turma B usa a cor do curso; fora dos grupos o escudo é shieldNeutral.
+export const courseShields = {
+    QU: '#2a3a31',
+    ED: '#3d3024',
+    IN: '#25334a',
+    PG: '#3a3424',
+    EL: '#40362a',
+    AD: '#3a2a38',
+    GE: '#3c2a2a',
+    MC: '#233a3a',
+    CA: '#2c3a26',
+    MM: '#36294a',
+    MI: '#3a3030',
+} as const;
+
+export type CourseCode = keyof typeof courseShields;

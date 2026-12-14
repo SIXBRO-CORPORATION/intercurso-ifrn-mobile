@@ -14,10 +14,10 @@ type BadgeProps = {
 // Status em cinza neutro por padrão; cor só quando o significado pede (ao vivo, modo monitor, erro).
 const palette: Record<BadgeTone, { bg: ColorToken; fg: ColorToken }> = {
     neutral: { bg: 'field', fg: 'textSoft' },
-    live: { bg: 'liveDim', fg: 'live' },
+    live: { bg: 'liveTint', fg: 'live' },
     solidLive: { bg: 'live', fg: 'onLive' },
     monitor: { bg: 'monitorDim', fg: 'monitor' },
-    danger: { bg: 'field', fg: 'danger' },
+    danger: { bg: 'dangerTint', fg: 'dangerText' },
 };
 
 export function Badge({ label, tone = 'neutral', icon }: BadgeProps) {
@@ -41,9 +41,9 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         maxWidth: '100%',
         gap: spacing.s4,
-        paddingHorizontal: spacing.s8,
-        paddingVertical: 3,
-        borderRadius: radius.r6,
+        paddingHorizontal: spacing.s6,
+        paddingVertical: spacing.s2,
+        borderRadius: radius.r4,
     },
     label: {
         flexShrink: 1,

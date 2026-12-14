@@ -18,13 +18,18 @@ export const MONITOR_TABS: TabBarItem[] = [
     { key: 'season', label: 'Temporada', icon: 'event_note' },
 ];
 
-export function useTabs() {
+function useIsMonitor() {
     const { user } = useAuth();
-    return isMonitorOrAbove(user) ? MONITOR_TABS : STUDENT_TABS;
+    return isMonitorOrAbove(user);
+}
+
+export function useTabs() {
+    return useIsMonitor() ? MONITOR_TABS : STUDENT_TABS;
 }
 
 export function AppTabBar({ state, navigation }: BottomTabBarProps) {
     const items = useTabs();
+    const isMonitor = useIsMonitor();
     const activeKey = state.routes[state.index]?.name ?? '';
 
     const handleSelect = (key: string) => {
@@ -34,5 +39,5 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
         if (activeKey !== key && !event.defaultPrevented) navigation.navigate(key);
     };
 
-    return <TabBar items={items} activeKey={activeKey} onSelect={handleSelect} />;
+    return <TabBar items={items} activeKey={activeKey} onSelect={handleSelect} activeColor={isMonitor ? 'monitor' : 'text'} />;
 }

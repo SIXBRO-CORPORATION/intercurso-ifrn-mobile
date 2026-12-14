@@ -5,7 +5,7 @@ import { Icon, type IconName } from './icon/icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
-type ButtonVariant = 'primary' | 'live' | 'secondary' | 'monitor';
+type ButtonVariant = 'primary' | 'live' | 'secondary' | 'monitor' | 'danger' | 'text';
 
 type ButtonProps = {
     label: string;
@@ -25,6 +25,9 @@ const palette: Record<ButtonVariant, { bg: ColorToken; fg: ColorToken }> = {
     live: { bg: 'live', fg: 'onLive' },
     secondary: { bg: 'field', fg: 'text' },
     monitor: { bg: 'monitor', fg: 'onLight' },
+    danger: { bg: 'dangerButton', fg: 'onDanger' },
+    // Agora não, Cancelar: sem fundo, para não competir com a ação principal.
+    text: { bg: 'transparent', fg: 'textSoft' },
 };
 
 export function Button({
@@ -39,7 +42,7 @@ export function Button({
     style,
 }: ButtonProps) {
     const { bg, fg } = palette[variant];
-    const isSecondary = variant === 'secondary';
+    const isSecondary = variant === 'secondary' || variant === 'text';
     const inactive = disabled || pending;
 
     return (
