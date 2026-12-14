@@ -16,3 +16,4 @@ export { Skeleton } from './skeleton';
 export { Text } from './text';
 export { HoldButton } from './hold-button';
 export { Toast, type ToastTone } from './toast';
+export { Sheet } from './sheet';
