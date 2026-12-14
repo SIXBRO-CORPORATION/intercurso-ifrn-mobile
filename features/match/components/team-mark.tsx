@@ -6,8 +6,8 @@ import { teamInitials } from '@/utils/team-initials';
 type TeamMarkProps = {
     // null = adversário ainda não definido: lugar tracejado, nunca erro.
     name: string | null;
-    // small 26 (card ao vivo), medium 36 (campeões), large 64 (topo da partida).
-    size?: 'small' | 'medium' | 'large';
+    // small 26 (card ao vivo), medium 36 (campeões), live 56 (topo ao vivo), large 64 (topo da partida).
+    size?: 'small' | 'medium' | 'live' | 'large';
     dimmed?: boolean;
 };
 
@@ -35,8 +35,8 @@ export function TeamMark({ name, size = 'small', dimmed = false }: TeamMarkProps
 }
 
 const UNKNOWN_BORDER = 1.5;
-const DIMENSION = { small: sizes.teamMark, medium: sizes.teamMarkMedium, large: sizes.teamMarkLarge } as const;
-const LABEL = { small: 'markSmall', medium: 'markMedium', large: 'markLarge' } as const;
+const DIMENSION = { small: sizes.teamMark, medium: sizes.teamMarkMedium, live: sizes.teamMarkLive, large: sizes.teamMarkLarge } as const;
+const LABEL = { small: 'markSmall', medium: 'markMedium', live: 'markLive', large: 'markLarge' } as const;
 
 const styles = StyleSheet.create({
     mark: {

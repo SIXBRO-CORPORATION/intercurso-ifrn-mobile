@@ -40,6 +40,8 @@ export const textStyles = {
     bodyMedium: { fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 20 },
     bodyRegular: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 21 },
     callout: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 19 },
+    calloutStrong: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 19 },
+    calloutRegular: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19 },
     subtitle: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
     subtitleStrong: { fontFamily: fontFamily.bold, fontSize: 13, lineHeight: 18 },
     footnote: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 19 },
@@ -65,6 +67,13 @@ export const textStyles = {
     scoreCard: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 24, fontVariant: ['tabular-nums'] },
     // Placar do topo da partida encerrada.
     scoreHero: { fontFamily: fontFamily.extrabold, fontSize: 40, lineHeight: 46, letterSpacing: em(40, -0.02), fontVariant: ['tabular-nums'] },
+    // Placar da partida ao vivo (Fluxo 2): maior que o da encerrada, o placar é o centro da tela.
+    scoreLive: { fontFamily: fontFamily.extrabold, fontSize: 44, lineHeight: 48, letterSpacing: em(44, -0.02), fontVariant: ['tabular-nums'] },
+    scoreLiveSeparator: { fontFamily: fontFamily.semibold, fontSize: 44, lineHeight: 48 },
+    markLive: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 22 },
+    captionBold: { fontFamily: fontFamily.bold, fontSize: 12, lineHeight: 16 },
+    toastTitle: { fontFamily: fontFamily.extrabold, fontSize: 13, lineHeight: 18, letterSpacing: em(13, 0.04) },
+    toastText: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 18 },
     tab: { fontFamily: fontFamily.semibold, fontSize: 10, lineHeight: 12 },
     button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20 },
     buttonLarge: { fontFamily: fontFamily.extrabold, fontSize: 18, lineHeight: 22 },

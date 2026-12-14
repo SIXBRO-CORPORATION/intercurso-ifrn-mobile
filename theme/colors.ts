@@ -31,6 +31,11 @@ export const colors = {
     liveDark: '#0b6e38',
     // Halo do ponto "Ao vivo" e brilho do card quando sai gol.
     liveHalo: 'rgba(52,210,123,0.18)',
+    // Lance que acabou de chegar na linha do tempo: fundo da linha e do minuto.
+    liveFlash: 'rgba(52,210,123,0.14)',
+    // O mesmo verde, transparente: ponto de partida da animação (interpolar de 'transparent' escurece).
+    liveFlashClear: 'rgba(52,210,123,0)',
+    liveFlashMinute: '#132b1e',
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',

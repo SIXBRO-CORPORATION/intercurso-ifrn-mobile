@@ -26,3 +26,29 @@ export function matchPeriodMinute(period: number, clockSeconds: number): string 
 export function isLoser(winnerId: string | null | undefined, teamId: string | null | undefined): boolean {
     return !!winnerId && !!teamId && winnerId !== teamId;
 }
+
+function minutesSeconds(clockSeconds: number): string {
+    const total = Math.max(0, Math.floor(clockSeconds));
+    const minutes = String(Math.floor(total / 60)).padStart(2, '0');
+    return `${minutes}:${String(total % 60).padStart(2, '0')}`;
+}
+
+// Relógio da partida ao vivo: "2ºT 14:32".
+export function matchPeriodClock(period: number, clockSeconds: number): string {
+    return `${period}ºT ${minutesSeconds(clockSeconds)}`;
+}
+
+// Pausa no meio do tempo: "Pausado em 14:32".
+export function matchPausedAt(clockSeconds: number): string {
+    return `Pausado em ${minutesSeconds(clockSeconds)}`;
+}
+
+// Canal caído de vez: o relógio não pode parecer parado de verdade. "às 14:31 de jogo".
+export function matchClockAt(clockSeconds: number): string {
+    return `às ${minutesSeconds(clockSeconds)} de jogo`;
+}
+
+// Minuto do lance na linha do tempo ao vivo: "08'".
+export function eventMinute(clockSeconds: number): string {
+    return `${String(Math.floor(Math.max(0, clockSeconds) / 60)).padStart(2, '0')}'`;
+}

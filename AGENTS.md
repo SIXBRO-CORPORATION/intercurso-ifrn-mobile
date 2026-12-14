@@ -87,7 +87,7 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 app/                     rotas (expo-router), finas. _layout.tsx: providers, splash, push. +native-intent.ts: callback SUAP
                          (tabs)/_layout.tsx envolve as abas no SeasonGate. match/[id].tsx: partida (sem animação do router; quem anima é o morph)
 features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
-                         season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida. shell: splash
+                         season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida (agendada, ao vivo, encerrada). shell: splash
 components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
 components/motion/       morph (container transform), presence…
 theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)
@@ -108,6 +108,8 @@ utils/                   campus-calendar team-initials http-client storage query
 | SSE / realtime | `utils/sse-client.ts`, `hooks/useRealtime.ts` |
 | Dia do campus (`DayKey`), "em 1h 20" | `utils/campus-calendar.ts` |
 | Linha → partida (morph) | `features/match/match-morph.ts`, `hooks/use-open-match.tsx`, `hooks/use-close-match.ts` |
+| Partida ao vivo (canal, gol, anulado, rede cheia) | `hooks/useRealtime.ts` (`useMatchLive`), `features/match/hooks/use-live-match.ts`, `features/match/live-timeline.ts` |
+| Frase dos pênaltis | `features/match/penalty-tension.ts` |
 
 ---
 
@@ -125,5 +127,7 @@ utils/                   campus-calendar team-initials http-client storage query
 | Id do morph | `matchMorphId(id, superfície)`: Início e Jogos ficam montados juntos; o mesmo id nas duas faz a animação sair da aba escondida |
 | Navegação dinâmica | Fora dos tipos gerados: `router.push(\`/x/${id}\` as never)` |
 | Logout | Ainda não limpa o cache do React Query |
+| Lance anulado | O backend apaga o evento; o riscado só existe na memória da tela (`useLiveMatch().annulled`). Reabrir a partida perde o histórico |
+| Canal da partida | Só abre com a partida `IN_PROGRESS` (o backend devolve 409). 429 no ticket ou evento `error` `connection_limit` → estado `crowded`, consulta a cada 15 s |
 
 Se uma instrução do usuário conflitar com uma regra daqui, aponte o conflito em uma frase e siga o usuário.

@@ -40,14 +40,16 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 ## Onde paramos
 
 - **F0 (fundação):** mergeada em `refactor/design-v2` (PR #1).
-- **Fluxo 1, Descoberta:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
-  - Mobile: `feat/v2-f1-discovery` → `refactor/design-v2`. Abertura (splash escuro + logo que voa para o Início), portão da temporada
-    (sem temporada, sem conexão), Início por status, Jogos, Partida com morph da linha.
-  - Backend: `feat/v2-f1-discovery` → `main`. `location` na partida (migração v21) e filtro `match_type` na lista pública.
+- **Fluxo 1, Descoberta:** mergeado (mobile PR #2 em `refactor/design-v2`; backend PR #87 em `main`).
   - Para testar com dados é preciso backend com temporada: produção (`.env`) não tem nenhuma. Opção local: `compose.dev.yml` + `seeds/dev_seed.py`.
   - O `android/` precisa de `npx expo prebuild --platform android` antes do dev build, para o splash novo entrar.
-- **Próximo:** fluxo 2 (seção `t2` do protótipo), plano primeiro.
-- **Ordem restante:** 2–8, M5, M3, M4, M1, M2, M6, 9.
+- **Fluxo 2, Ao vivo:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
+  - Mobile só (sem `+ BACK`): `feat/v2-f2-live` → `refactor/design-v2`. Canal com estados (conectando, ao vivo, reconectando,
+    falhou, rede cheia), topo ao vivo, Lances em duas colunas, Elencos com gols e cartões, vôlei por sets, pênaltis, apito final.
+  - Para testar: backend local com uma partida `IN_PROGRESS` e a mesa (gestão) registrando lances. Rede cheia: baixar
+    `DEFAULT_MAX_REQUESTS` em `core/realtime/ip_rate_limiter.py` no backend local.
+- **Próximo:** fluxo 3 (seção `t3` do protótipo), plano primeiro.
+- **Ordem restante:** 3–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
 
@@ -96,3 +98,11 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - `offline-screen` chama `onRetry` dentro do updater do estado (roda duas vezes no StrictMode);
   - `types/match.ts` declara `team1`/`team2` como não nulos (o backend manda `null`);
   - backend: teste do mapper só cobre a resposta de lista, não a pública.
+- Menores adiados da revisão do fluxo 2:
+  - o aviso "FIM" pode ser trocado por "N lances enquanto você estava fora" se os dois chegarem na mesma consulta;
+  - anulado e lances novos na mesma consulta: só o segundo aviso aparece;
+  - cache velho `IN_PROGRESS` pode mostrar o layout ao vivo para um jogo que já tinha acabado;
+  - grade de pênaltis desalinha depois de 7 cobranças (morte súbita longa);
+  - GET duplicado na abertura da partida ao vivo;
+  - `BUMP_SCALE`/`BUMP_MS` fora dos tokens de movimento; `hooks/useRealtime.ts` passou de 200 linhas;
+  - a passagem de verde para cinza no apito é instantânea (o protótipo pede 600 ms).
