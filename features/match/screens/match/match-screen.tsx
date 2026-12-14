@@ -1,12 +1,17 @@
 import { router } from 'expo-router';
 import { Share, StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Screen } from '@/components/ui';
-import { sizes, spacing } from '@/theme';
+import { spacing } from '@/theme';
 import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
+import { LiveFailedBanner } from '../../components/live-failed-banner';
+import { LiveHero } from '../../components/live-hero';
+import { LiveToast } from '../../components/live-toast';
 import { MatchHero, type MatchHeroData } from '../../components/match-hero';
 import { MatchTopBar } from '../../components/match-top-bar';
+import { SHARE_FOOTER_SPACE, ShareFooter } from '../../components/share-footer';
 import { useCloseMatch } from '../../hooks/use-close-match';
 import { useLiveMatch } from '../../hooks/use-live-match';
+import { livePause } from '../../live-timeline';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
@@ -14,28 +19,51 @@ import { MatchFacts } from './match-facts';
 import { MatchSkeleton } from './match-skeleton';
 import { RostersSection } from './rosters-section';
 
-// 1.4 Partida: um jogo, quando, onde e quem. O topo vem da linha tocada; o resto espera o GET.
+// 1.4 Partida e 2 Ao vivo: um jogo, quando, onde e quem. O topo vem da linha tocada; o resto espera o GET.
 export function MatchScreen({ matchId }: { matchId: string }) {
-    const { match, error, refetch } = useLiveMatch(matchId);
+    const { match, error, refetch, state, reconnectedAt, retry, bump, toast } = useLiveMatch(matchId);
     const close = useCloseMatch(matchId);
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
     // A resposta da partida não traz o grupo; ele continua vindo da linha.
     const hero: MatchHeroData | undefined = match ? { ...preview, ...match, group_name: preview?.group_name } : preview;
+    const live = hero?.status === 'IN_PROGRESS';
+    const finished = match?.status === 'FINISHED';
+    // Antes do GET o canal nem começou; para quem olha, já está conectando.
+    const channel = live && state === 'closed' ? 'connecting' : state;
 
     const share = () => {
         if (hero) Share.share({ message: matchShareText(hero) }).catch(() => undefined);
     };
-    // "Me avise" e "Compartilhar resultado" são dos Fluxos 3/8 e 9; até lá, levam para Você.
+    // "Me avise", o sino e o SUAP são dos Fluxos 3 e 8; até lá, levam para Você.
     const later = () => router.navigate('/you' as never);
 
     return (
-        <Screen withTabBar={false} footer={match?.status === 'FINISHED' ? <ShareFooter onPress={share} /> : undefined}>
-            <MatchTopBar onBack={close} onShare={share} />
-            {hero ? <MatchHero match={hero} offline={offline} /> : null}
+        <Screen
+            withTabBar={false}
+            footer={
+                <>
+                    {finished && <ShareFooter onPress={share} />}
+                    <LiveToast data={toast} />
+                </>
+            }
+        >
+            <MatchTopBar onBack={close} onShare={share} onNotify={live ? later : undefined} />
+            {live && channel === 'failed' && <LiveFailedBanner onRetry={retry} />}
+            {hero && live ? (
+                <LiveHero
+                    match={hero}
+                    state={channel}
+                    pause={livePause(hero.clock_running, match?.timeline ?? [])}
+                    bump={bump}
+                    reconnectedAt={reconnectedAt}
+                />
+            ) : hero ? (
+                <MatchHero match={hero} offline={offline} />
+            ) : null}
             {match ? (
                 <>
-                    {match.status !== 'FINISHED' && <MatchFacts match={match} />}
+                    {match.status === 'SCHEDULED' && <MatchFacts match={match} />}
                     {match.status === 'SCHEDULED' && (
                         <Button
                             label="Me avise quando começar"
@@ -61,21 +89,10 @@ export function MatchScreen({ matchId }: { matchId: string }) {
             ) : (
                 <MatchSkeleton />
             )}
-            {/* O botão fixo de compartilhar não pode cobrir o último lance. */}
-            {match?.status === 'FINISHED' && <View style={styles.footerSpace} />}
+            {finished && <View style={styles.footerSpace} />}
         </Screen>
     );
 }
-
-function ShareFooter({ onPress }: { onPress: () => void }) {
-    return (
-        <View style={styles.footer}>
-            <Button label="Compartilhar resultado" icon="ios_share" onPress={onPress} />
-        </View>
-    );
-}
-
-const FOOTER_BOTTOM = 40;
 
 const styles = StyleSheet.create({
     notify: {
@@ -83,12 +100,6 @@ const styles = StyleSheet.create({
         marginHorizontal: spacing.screen,
     },
     footerSpace: {
-        height: sizes.button + FOOTER_BOTTOM,
-    },
-    footer: {
-        position: 'absolute',
-        left: spacing.screen,
-        right: spacing.screen,
-        bottom: FOOTER_BOTTOM,
+        height: SHARE_FOOTER_SPACE,
     },
 });

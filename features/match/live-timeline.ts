@@ -67,3 +67,12 @@ export function withRunningScore(
         return live;
     });
 }
+
+export type LivePause = 'interval' | 'paused' | null;
+
+// Relógio parado logo depois de um fim de tempo é intervalo; parado no meio do tempo é pausa.
+export function livePause(clockRunning: boolean, timeline: MatchTimelineEventResponse[]): LivePause {
+    if (clockRunning) return null;
+    const last = [...timeline].sort(chronological).pop();
+    return last?.event_type === 'PERIOD_END' ? 'interval' : 'paused';
+}
