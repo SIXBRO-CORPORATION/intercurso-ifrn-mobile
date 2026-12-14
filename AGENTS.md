@@ -13,6 +13,8 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 
 ## 1. Economia de tokens
 
+0. **Sessão nova começa por [`docs/superpowers/ESTADO.md`](docs/superpowers/ESTADO.md)**: decisões do usuário, onde paramos e próximo passo.
+   Atualize-o ao fim de cada fluxo e antes de encerrar a sessão.
 1. **Escopo:** trabalhe só em `intercurso-ifrn-mobile` e `intercurso-ifrn-backend`. Não leia outras pastas de `C:\Coding\projects`.
 2. **Não varra a árvore.** Use o mapa (seção 4) e `Grep` pelo símbolo; leia só o trecho com `offset`/`limit`.
 3. **Nunca abra:** `package-lock.json`, `node_modules/`, `android/` (gerado), `google-services.json`, `GoogleService-Info.plist`, PNGs de `assets/`.
