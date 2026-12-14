@@ -5,7 +5,7 @@ Data: 2026-12-14 · Branch: `refactor/design-v2` (mobile) · PR por fluxo, nos d
 ## 1. Intenção
 
 Refazer toda a interface do app para seguir o protótipo **"Intercurso App - Fluxos"** e **"Intercurso App - Android"**
-(Claude Design, artifact `78b1d5d2-9e2d-4818-9486-5837d32d5b91`). O protótipo é a fonte da verdade, inclusive
+(Claude Design, artifact `78b1d5d2-9e2d-4818-9486-5837d32d5b91`), app do Intercurso do IFRN campus Pau dos Ferros, RN. O protótipo é a fonte da verdade, inclusive
 de regra de negócio: front e back mudam para encaixar nele.
 
 - **Objetivo:** app fiel ao protótipo em escala, cor, tipografia, estados e movimento; componentes novos,
@@ -23,6 +23,9 @@ de regra de negócio: front e back mudam para encaixar nele.
 | `theme/**` (tokens novos) | |
 | `providers/ToastProvider.tsx` (vira `components/ui/toast`) | |
 | Poppins, Lucide, `@gorhom/bottom-sheet`, `react-native-toast-message` | |
+
+O que fica pode ser refatorado para ficar organizado, mas só quando for realmente necessário para o fluxo em curso
+(decisão do usuário); o motivo vai no PR.
 
 Acoplamentos a desfazer: `hooks/useInProgressMatchActions.ts` importa `BottomSheetHandle` e
 `components/match/match-helpers.ts` (lógica pura vai para `utils/match-events.ts`); `hooks/usePushNotificationsSetting.ts`

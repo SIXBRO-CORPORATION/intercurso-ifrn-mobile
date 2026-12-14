@@ -1,6 +1,6 @@
 # AGENTS.md: Intercurso IFRN Mobile
 
-App do Intercurso IFRN (campeonato entre cursos do IFRN Natal-Central): jogos ao vivo, tabela, equipes, inscrição
+App do Intercurso IFRN (campeonato entre cursos do IFRN campus Pau dos Ferros, RN): jogos ao vivo, tabela, equipes, inscrição
 e gestão para monitores. Expo SDK 57 (RN 0.86, React 19), expo-router, TypeScript strict, TanStack Query,
 Reanimated 4, Gesture Handler. Backend em `../intercurso-ifrn-backend` via `EXPO_PUBLIC_API_URL`; ele reautoriza tudo.
 
@@ -30,7 +30,8 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 1. **O protótipo é a fonte da verdade**, inclusive de regra de negócio. Front e back mudam para encaixar nele.
    Item marcado `+ BACK` no protótipo é implementado no backend no mesmo fluxo, com testes.
 2. **Nada da UI antiga é reaproveitado** (telas, componentes, tema, toast, sheet). Infra fica: `services/`, `types/`,
-   `utils/`, `hooks/`, `QueryClient.ts`, `providers/QueryProvider.tsx`, `plugins/`.
+   `utils/`, `hooks/`, `QueryClient.ts`, `providers/QueryProvider.tsx`, `plugins/`. A infra pode ser refatorada
+   para ficar organizada **só quando for realmente necessário** para o fluxo em curso; registre o motivo no PR.
 3. **Escala rigorosa:** valores do protótipo (px em 390×844) viram dp 1:1. Margem lateral 20, larguras flexíveis.
 4. **Todo estado do storyboard é implementado:** carregando, principal, vazio, erro, bloqueio, variantes.
 5. **Skeleton desde o início, um componente por tela** (`<tela>-skeleton.tsx`). Nunca spinner de página.
