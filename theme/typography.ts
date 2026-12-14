@@ -47,6 +47,8 @@ export const textStyles = {
     captionStrong: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
     label: { fontFamily: fontFamily.extrabold, fontSize: 13, lineHeight: 16, letterSpacing: em(13, 0.08), textTransform: 'uppercase' },
     badge: { fontFamily: fontFamily.bold, fontSize: 11, lineHeight: 14, letterSpacing: em(11, 0.04) },
+    // Dia da semana na faixa de dias ("QUI").
+    weekday: { fontFamily: fontFamily.semibold, fontSize: 11, lineHeight: 14 },
     // Modalidade embaixo do horário na lista de jogos.
     meta: { fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 14 },
     // Horário/relógio na coluna da esquerda da linha de jogo.

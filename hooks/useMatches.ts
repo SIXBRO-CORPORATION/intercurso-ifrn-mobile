@@ -230,13 +230,13 @@ export function useMatchesInRange(filters: MatchListFilters, enabled = true) {
 }
 
 // Primeiro jogo a partir de `after` (a lista do servidor já vem em ordem cronológica).
-export function useNextMatch(seasonId: string | undefined, after: string, modalityId?: string) {
+export function useNextMatch(seasonId: string | undefined, after: string, modalityId?: string, enabled = true) {
     const filters: MatchListFilters = { seasonId: seasonId ?? '', dateFrom: after, modalityId };
     return useQuery({
         queryKey: queryKeys.matches.range({ ...filters, status: 'SCHEDULED' }),
         queryFn: async ({ signal }) =>
             (await matchService.listMatches({ ...filters, status: 'SCHEDULED' }, 1, 1, signal)).items[0] ?? null,
-        enabled: !!seasonId,
+        enabled: enabled && !!seasonId,
     });
 }
 
