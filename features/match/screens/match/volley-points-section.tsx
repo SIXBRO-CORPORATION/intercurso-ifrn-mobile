@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 import type { MatchPublicResponse, MatchTimelineEventResponse } from '@/types/match';
-import { LiveTimelineRow } from '../../components/live-timeline-row';
 import { TimelineHeader } from '../../components/timeline-header';
-import { withRunningScore, type LiveEvent } from '../../live-timeline';
+import { withRunningScore } from '../../live-timeline';
+import { VolleyPointRow } from './volley-point-row';
 
 type VolleyPointsSectionProps = {
     match: MatchPublicResponse;
@@ -28,22 +28,14 @@ export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSe
             return next;
         });
 
-    const row = (event: LiveEvent) => (
-        <LiveTimelineRow
-            key={event.event_id}
-            event={event}
-            side={event.team_id === match.team1?.team_id ? 'left' : 'right'}
-            flash={event.event_id === flashId}
-            playerName={(event.player_id && players.get(event.player_id)) || 'Jogador'}
-        />
-    );
-
     return (
         <View style={styles.list}>
             {currentSet !== null && (
                 <>
                     <TimelineHeader label={`${currentSet}º set`} />
-                    {pointsOf(currentSet).map(row)}
+                    {pointsOf(currentSet).map((event) => (
+                        <VolleyPointRow key={event.event_id} event={event} match={match} players={players} flashId={flashId} />
+                    ))}
                 </>
             )}
             {[...match.sets].reverse().map((set) => {
@@ -59,7 +51,10 @@ export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSe
                                 </Text>
                             </Pressable>
                         )}
-                        {open && setPoints.map(row)}
+                        {open &&
+                            setPoints.map((event) => (
+                                <VolleyPointRow key={event.event_id} event={event} match={match} players={players} flashId={flashId} />
+                            ))}
                     </View>
                 );
             })}

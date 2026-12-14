@@ -1,9 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import { Icon, Pressable, Text } from '@/components/ui';
-import { colors, spacing } from '@/theme';
+import { Text } from '@/components/ui';
+import { spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 import { addDays, campusDayKey, dayOfMonth, weekdayLong, type DayKey } from '@/utils/campus-calendar';
 import { formatCampusTime } from '@/utils/campus-time';
+import { PillButton } from './pill-button';
 
 type GamesEmptyProps = {
     day: DayKey;
@@ -13,8 +14,6 @@ type GamesEmptyProps = {
     onGoTo: (day: DayKey) => void;
     onClearFilter: () => void;
 };
-
-const ARROW = 18;
 
 function onDay(day: DayKey, today: DayKey): string {
     if (day === today) return 'hoje';
@@ -50,18 +49,7 @@ export function GamesEmpty({ day, today, modalityName, next, onGoTo, onClearFilt
     );
 }
 
-function PillButton({ label, arrow = false, onPress }: { label: string; arrow?: boolean; onPress: () => void }) {
-    return (
-        <Pressable onPress={onPress} haptic="press" accessibilityRole="button" hitSlop={HIT_SLOP} style={styles.pill}>
-            <Text variant="callout">{label}</Text>
-            {arrow ? <Icon name="arrow_forward" size={ARROW} /> : null}
-        </Pressable>
-    );
-}
-
 const EMPTY_TOP = 120;
-const PILL_HEIGHT = 40;
-const HIT_SLOP = 2;
 
 const styles = StyleSheet.create({
     empty: {
@@ -74,14 +62,5 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: spacing.s8,
         marginTop: spacing.s12,
-    },
-    pill: {
-        height: PILL_HEIGHT,
-        borderRadius: PILL_HEIGHT / 2,
-        paddingHorizontal: spacing.s18,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.s4,
-        backgroundColor: colors.field,
     },
 });

@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeOut, useAnimatedStyle, useSharedValue, withTiming, SlideInDown } from 'react-native-reanimated';
+import { StyleSheet } from 'react-native';
+import Animated, { FadeOut, SlideInDown } from 'react-native-reanimated';
 import { colors, fontFamily, motion, radius, sizes, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icon/icon';
+import { ToastCountdown } from './toast-countdown';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
@@ -44,24 +44,8 @@ export function Toast({ message, tone, action, countdownMs }: ToastProps) {
                     </Text>
                 </Pressable>
             )}
-            {countdownMs !== undefined && <Countdown durationMs={countdownMs} />}
+            {countdownMs !== undefined && <ToastCountdown durationMs={countdownMs} />}
         </Animated.View>
-    );
-}
-
-function Countdown({ durationMs }: { durationMs: number }) {
-    const remaining = useSharedValue(1);
-
-    useEffect(() => {
-        remaining.value = withTiming(0, { duration: durationMs, easing: motion.easing.linear });
-    }, [durationMs, remaining]);
-
-    const style = useAnimatedStyle(() => ({ width: `${remaining.value * 100}%` }));
-
-    return (
-        <View style={styles.countdownTrack} pointerEvents="none">
-            <Animated.View style={[styles.countdownFill, style]} />
-        </View>
     );
 }
 
@@ -95,16 +79,5 @@ const styles = StyleSheet.create({
     },
     actionLabel: {
         fontFamily: fontFamily.extrabold,
-    },
-    countdownTrack: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: 2,
-    },
-    countdownFill: {
-        height: '100%',
-        backgroundColor: colors.textFaint,
     },
 });

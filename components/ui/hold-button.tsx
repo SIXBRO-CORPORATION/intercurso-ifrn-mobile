@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { colors, haptics, motion, sizes, spacing, type ColorToken } from '@/theme';
-import { Icon, type IconName } from './icon/icon';
-import { Text } from './text';
+import { colors, haptics, motion, sizes, type ColorToken } from '@/theme';
+import { HoldButtonContent } from './hold-button-content';
+import type { IconName } from './icon/icon';
 
 type HoldTone = 'default' | 'live' | 'danger';
 
@@ -76,25 +76,14 @@ export function HoldButton({
                 onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             >
                 <Animated.View style={[styles.fill, { backgroundColor: colors[fill] }, fillStyle]} />
-                <Content label={label} icon={icon} color={colors.text} />
+                <HoldButtonContent label={label} icon={icon} color={colors.text} />
                 <Animated.View style={[styles.clip, fillStyle, overlayLabelStyle]} pointerEvents="none">
                     <View style={[styles.overlayInner, { width }]}>
-                        <Content label={label} icon={icon} color={fgOnFill} />
+                        <HoldButtonContent label={label} icon={icon} color={fgOnFill} />
                     </View>
                 </Animated.View>
             </View>
         </GestureDetector>
-    );
-}
-
-function Content({ label, icon, color }: { label: string; icon?: IconName; color: string }) {
-    return (
-        <View style={styles.content}>
-            {icon && <Icon name={icon} size={sizes.icon} color={color} filled />}
-            <Text variant="buttonLarge" style={[styles.label, { color }]} numberOfLines={1}>
-                {label}
-            </Text>
-        </View>
     );
 }
 
@@ -128,16 +117,5 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         justifyContent: 'center',
-    },
-    content: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.s10,
-        paddingHorizontal: spacing.s20,
-        maxWidth: '100%',
-    },
-    label: {
-        flexShrink: 1,
     },
 });

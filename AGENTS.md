@@ -73,7 +73,7 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 13. **Tokens só no SecureStore** (`utils/storage.ts`). Nenhum segredo ou host no código (`EXPO_PUBLIC_*` é público).
 14. **Telas de gestão dentro do guard de gestão.** Esconder a aba não protege a rota.
 15. **Permissão via `utils/permissions.ts`**, não `user.role ===` solto. Sessão nova/encerrada limpa o cache (`queryClient.clear()`).
-16. **Não reordene os providers de `app/_layout.tsx`** (`AuthProvider` antes de quem usa `useAuth`).
+16. **Não reordene os providers de `features/shell/components/root-shell.tsx`** (`AuthProvider` antes de quem usa `useAuth`).
 
 ### Código e processo
 17. `any` proibido. Imports com `@/…`. 4 espaços, aspas simples.
@@ -89,10 +89,10 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 ## 4. Mapa
 
 ```text
-app/                     rotas (expo-router), finas. _layout.tsx: providers, splash, push. +native-intent.ts: callback SUAP
+app/                     rotas (expo-router), finas. _layout.tsx: fontes e `RootShell` (providers, splash, push em features/shell). +native-intent.ts: callback SUAP
                          (tabs)/_layout.tsx envolve as abas no SeasonGate. match/[id].tsx: partida (sem animação do router; quem anima é o morph)
 features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
-                         season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida (agendada, ao vivo, encerrada). shell: splash
+                         season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida (agendada, ao vivo, encerrada). shell: raiz do app, splash, push, barra de abas
 components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
 components/motion/       morph (container transform), presence…
 theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)

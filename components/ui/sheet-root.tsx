@@ -21,8 +21,7 @@ import {
     shellOpacity,
     type Rect,
 } from '@/components/motion/morph-geometry';
-import { colors, haptics, motion, radius, sizes, spacing, type ColorToken } from '@/theme';
-import { Text } from './text';
+import { colors, haptics, motion, radius, sizes, spacing } from '@/theme';
 
 type SheetProps = {
     visible: boolean;
@@ -35,7 +34,7 @@ const DISMISS_DISTANCE = 120;
 const DISMISS_VELOCITY = 800;
 const SHELL_PADDING = spacing.s10 + spacing.s24;
 
-export function Sheet({ visible, onClose, originId, children }: SheetProps) {
+export function SheetRoot({ visible, onClose, originId, children }: SheetProps) {
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const reducedMotion = useReducedMotion();
@@ -168,43 +167,6 @@ export function Sheet({ visible, onClose, originId, children }: SheetProps) {
     );
 }
 
-type SheetHeaderProps = {
-    eyebrow?: string;
-    eyebrowColor?: ColorToken;
-    title: string;
-    subtitle?: string;
-};
-
-function Header({ eyebrow, eyebrowColor = 'textFaint', title, subtitle }: SheetHeaderProps) {
-    return (
-        <View style={styles.header}>
-            {eyebrow && (
-                <Text variant="label" color={eyebrowColor}>
-                    {eyebrow}
-                </Text>
-            )}
-            <Text variant="headline">{title}</Text>
-            {subtitle && (
-                <Text variant="callout" color="textMuted">
-                    {subtitle}
-                </Text>
-            )}
-        </View>
-    );
-}
-
-function Body({ children }: { children: ReactNode }) {
-    return <View style={styles.body}>{children}</View>;
-}
-
-function Actions({ children }: { children: ReactNode }) {
-    return <View style={styles.actions}>{children}</View>;
-}
-
-Sheet.Header = Header;
-Sheet.Body = Body;
-Sheet.Actions = Actions;
-
 const styles = StyleSheet.create({
     root: {
         flex: 1,
@@ -229,17 +191,5 @@ const styles = StyleSheet.create({
         height: sizes.handle.height,
         borderRadius: sizes.handle.height / 2,
         backgroundColor: colors.handle,
-    },
-    header: {
-        marginTop: spacing.s16,
-        gap: spacing.s4,
-    },
-    body: {
-        marginTop: spacing.s16,
-        gap: spacing.s12,
-    },
-    actions: {
-        marginTop: spacing.s20,
-        gap: spacing.s10,
     },
 });

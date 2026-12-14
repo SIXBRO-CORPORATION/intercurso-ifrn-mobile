@@ -93,7 +93,6 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - "AGORA" fica antes do primeiro jogo agendado (os ao vivo ficam acima): conferir com o protótipo;
   - semana com mais de 100 jogos é cortada (`RANGE_PAGE_SIZE`);
   - `today` é calculado uma vez: com o app aberto na virada do dia, "Hoje" fica velho;
-  - mais de um componente por arquivo em `match-row`, `games-empty` (`PillButton`) e `match-screen` (`ShareFooter`);
   - números soltos (`paddingVertical: 1` no elenco, `opacity: 0.9`, `EMPTY_TOP`, `BANNER_HEIGHT`, `CAPTAIN_PADDING`);
   - nome longo da temporada pode empurrar o botão de perfil no cabeçalho do Início;
   - "Adversário sai da fase de grupos" também aparece quando a vaga vem de uma semifinal;

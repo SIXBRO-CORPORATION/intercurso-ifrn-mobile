@@ -1,16 +1,15 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Icon, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { Text } from '@/components/ui';
+import { colors, spacing } from '@/theme';
 import type { LiveEvent } from '../live-timeline';
 import { eventMinute } from '../match-labels';
+import { EventGlyph } from './event-glyph';
 
 const ICON_COLUMN = 22;
 const MINUTE_COLUMN = 40;
 const MINUTE_MIN_WIDTH = 28;
-const GOAL_ICON = 20;
-const CARD = { width: 10, height: 14 };
 const FLASH_IN_MS = 150;
 const FLASH_OUT_MS = 1200;
 const AXIS_WIDTH = 1;
@@ -46,14 +45,6 @@ function eventSubtitle(event: LiveEvent): string {
         default:
             return '';
     }
-}
-
-function EventGlyph({ event }: { event: LiveEvent }) {
-    if (event.event_type === 'CARD_YELLOW' || event.event_type === 'CARD_RED') {
-        return <View style={[styles.card, event.event_type === 'CARD_RED' ? styles.red : styles.yellow]} />;
-    }
-    const icon = event.event_type === 'PENALTY_MISS' ? 'close' : event.event_type === 'POINT' ? 'sports_volleyball' : 'sports_soccer';
-    return <Icon name={icon} size={GOAL_ICON} color={event.annulled ? colors.textDisabled : colors.text} />;
 }
 
 export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimelineRowProps) {
@@ -160,16 +151,5 @@ const styles = StyleSheet.create({
         height: POINT_DOT,
         borderRadius: POINT_DOT / 2,
         backgroundColor: colors.textDisabled,
-    },
-    card: {
-        width: CARD.width,
-        height: CARD.height,
-        borderRadius: radius.r2,
-    },
-    yellow: {
-        backgroundColor: colors.cardYellow,
-    },
-    red: {
-        backgroundColor: colors.danger,
     },
 });

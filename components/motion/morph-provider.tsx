@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { StyleSheet, useWindowDimensions, type View } from 'react-native';
-import Animated, {
+import { useWindowDimensions, type View } from 'react-native';
+import {
     ReduceMotion,
     runOnJS,
-    useAnimatedStyle,
     useReducedMotion,
     useSharedValue,
     withTiming,
     type SharedValue,
 } from 'react-native-reanimated';
-import { colors, motion } from '@/theme';
-import { contentOpacity, contentTranslate, lerp, rectAt, shellOpacity, type Rect } from './morph-geometry';
+import { motion } from '@/theme';
+import type { Rect } from './morph-geometry';
+import { MorphShell } from './morph-shell';
 
 type ExpandOptions = {
     onExpanded: () => void;
@@ -129,49 +129,8 @@ export function MorphProvider({ children }: { children: ReactNode }) {
     );
 }
 
-type MorphShellProps = {
-    from: Rect;
-    to: Rect;
-    progress: SharedValue<number>;
-    sourceRadius: number;
-    preview?: () => ReactNode;
-};
-
-function MorphShell({ from, to, progress, sourceRadius, preview }: MorphShellProps) {
-    const shellStyle = useAnimatedStyle(() => {
-        const rect = rectAt(from, to, progress.value);
-        return {
-            left: rect.x,
-            top: rect.y,
-            width: rect.width,
-            height: rect.height,
-            borderRadius: lerp(sourceRadius, 0, progress.value),
-            opacity: shellOpacity(progress.value),
-        };
-    });
-
-    const contentStyle = useAnimatedStyle(() => ({
-        opacity: contentOpacity(progress.value),
-        transform: [{ translateY: contentTranslate(progress.value) }],
-    }));
-
-    return (
-        <Animated.View pointerEvents="none" style={[styles.shell, shellStyle]}>
-            {preview && <Animated.View style={[{ width: to.width, height: to.height }, contentStyle]}>{preview()}</Animated.View>}
-        </Animated.View>
-    );
-}
-
 export function useMorph() {
     const context = useContext(MorphContext);
     if (!context) throw new Error('useMorph precisa estar dentro de MorphProvider');
     return context;
 }
-
-const styles = StyleSheet.create({
-    shell: {
-        position: 'absolute',
-        backgroundColor: colors.bg,
-        overflow: 'hidden',
-    },
-});

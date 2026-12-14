@@ -5,9 +5,9 @@ import { Pressable, Text } from '@/components/ui';
 import { colors, sizes, spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 import { formatCampusTime } from '@/utils/campus-time';
-import { useLiveClock } from '../hooks/use-live-clock';
-import { isLoser, matchContext, matchMinute } from '../match-labels';
+import { isLoser, matchContext } from '../match-labels';
 import { matchMorphId, type OpenMatch } from '../match-morph';
+import { GamesTime } from './games-time';
 import { MatchRowScores } from './match-row-scores';
 import { MatchRowTeam } from './match-row-team';
 
@@ -58,32 +58,6 @@ export const MatchRow = memo(function MatchRow({ match, layout, divider = false,
         </MorphSource>
     );
 });
-
-function GamesTime({ match, offline }: { match: MatchListItemResponse; offline: boolean }) {
-    const clock = useLiveClock(match.clock_seconds, !offline && match.status === 'IN_PROGRESS' && match.clock_running);
-    const label =
-        match.status === 'FINISHED'
-            ? 'Fim'
-            : match.status === 'IN_PROGRESS'
-              ? matchMinute(clock)
-              : match.scheduled_date
-                ? formatCampusTime(match.scheduled_date)
-                : '--:--';
-    const color = match.status === 'FINISHED' ? 'textFaint' : match.status === 'IN_PROGRESS' ? (offline ? 'textMuted' : 'live') : 'text';
-
-    return (
-        <>
-            <Text variant="rowTime" color={color}>
-                {label}
-            </Text>
-            {match.modality_name ? (
-                <Text variant="meta" color="textFaint" numberOfLines={1}>
-                    {match.modality_name}
-                </Text>
-            ) : null}
-        </>
-    );
-}
 
 const styles = StyleSheet.create({
     row: {
