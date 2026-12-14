@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Button, ProgressBar } from '@/components/ui';
+import { useRequireAuth } from '@/features/auth';
 import { spacing } from '@/theme';
 import type { SeasonSummary } from '@/types/season';
 import { daysLeft, formatDayMonth } from '@/utils/campus-calendar';
@@ -24,6 +25,7 @@ function elapsed(start: string | null | undefined, end: string, now = Date.now()
 }
 
 export function RegistrationSection({ season }: { season: SeasonSummary }) {
+    const requireAuth = useRequireAuth();
     const open = season.status === 'REGISTRATION_OPEN';
     const end = season.registration_end_date;
 
@@ -43,7 +45,7 @@ export function RegistrationSection({ season }: { season: SeasonSummary }) {
                 <Button
                     label="Inscrever minha equipe"
                     variant="live"
-                    onPress={() => router.navigate('/you' as never)}
+                    onPress={() => requireAuth({ kind: 'register' }, () => router.navigate('/you' as never))}
                     style={styles.cta}
                 />
             ) : null}

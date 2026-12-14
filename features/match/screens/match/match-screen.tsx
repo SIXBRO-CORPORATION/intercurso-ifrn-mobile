@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
 import { Share, StyleSheet, View } from 'react-native';
+import { MorphSource } from '@/components/motion';
 import { Button, EmptyState, Screen } from '@/components/ui';
+import { useLoginBusy, useRequireAuth } from '@/features/auth';
 import { spacing } from '@/theme';
 import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
 import { LiveFailedBanner } from '../../components/live-failed-banner';
@@ -11,6 +12,7 @@ import { SHARE_FOOTER_SPACE, ShareFooter } from '../../components/share-footer';
 import { useCloseMatch } from '../../hooks/use-close-match';
 import { useLiveMatch } from '../../hooks/use-live-match';
 import { useReportMatchLanded } from '../../hooks/use-report-match-landed';
+import { matchNotifyMorphId } from '../../match-morph';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
@@ -35,7 +37,16 @@ export function MatchScreen({ matchId }: { matchId: string }) {
     const share = () => {
         if (hero) Share.share({ message: matchShareText(hero) }).catch(() => undefined);
     };
-    const later = () => router.navigate('/you' as never);
+    const requireAuth = useRequireAuth();
+    const notifyId = matchNotifyMorphId(matchId);
+    const notifying = useLoginBusy(notifyId);
+    const notify = (originId?: string) =>
+        requireAuth(
+            { kind: 'notify', home: hero?.team1?.name ?? 'A definir', away: hero?.team2?.name ?? 'A definir' },
+            () => undefined,
+            originId,
+        );
+    const loginForLive = () => requireAuth({ kind: 'live' }, retry);
 
     return (
         <Screen
@@ -47,7 +58,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                 </>
             }
         >
-            <MatchTopBar onBack={close} onShare={share} onNotify={live ? later : undefined} />
+            <MatchTopBar onBack={close} onShare={share} onNotify={live ? () => notify() : undefined} />
             {live && channel === 'failed' && <LiveFailedBanner onRetry={retry} />}
             {hero && (live || (watchedLive && finished)) ? (
                 <LiveTop hero={hero} match={match} state={channel} bump={bump} reconnectedAt={reconnectedAt} />
@@ -58,13 +69,16 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                 <>
                     {match.status === 'SCHEDULED' && <MatchFacts match={match} />}
                     {match.status === 'SCHEDULED' && (
-                        <Button
-                            label="Me avise quando começar"
-                            icon="notifications"
-                            variant="secondary"
-                            onPress={later}
-                            style={styles.notify}
-                        />
+                        <MorphSource id={notifyId} style={styles.notify}>
+                            <Button
+                                label="Me avise quando começar"
+                                icon="notifications"
+                                variant="secondary"
+                                pending={notifying}
+                                pendingLabel="Ativando aviso…"
+                                onPress={() => notify(notifyId)}
+                            />
+                        </MorphSource>
                     )}
                     {match.status === 'SCHEDULED' ? (
                         <RostersSection match={match} />
@@ -75,7 +89,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                             live={live}
                             annulled={annulled}
                             flashId={flashId}
-                            onLogin={later}
+                            onLogin={loginForLive}
                         />
                     ) : match.modality_configuration?.score_type === 'GOALS' ? (
                         <GoalsSection match={match} />
