@@ -45,12 +45,15 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 - **Fluxo 1, Descoberta:** mergeado (mobile PR #2 em `refactor/design-v2`; backend PR #87 em `main`).
   - Para testar com dados é preciso backend com temporada: produção (`.env`) não tem nenhuma. Opção local: `compose.dev.yml` + `seeds/dev_seed.py`.
   - O `android/` precisa de `npx expo prebuild --platform android` antes do dev build, para o splash novo entrar.
-- **Fluxo 2, Ao vivo:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
-  - Mobile só (sem `+ BACK`): `feat/v2-f2-live` → `refactor/design-v2`. Canal com estados (conectando, ao vivo, reconectando,
+- **Fluxo 2, Ao vivo:** mergeado (mobile PR #4 em `refactor/design-v2`).
+  - Mobile só (sem `+ BACK`). Canal com estados (conectando, ao vivo, reconectando,
     falhou, rede cheia), topo ao vivo, Lances em duas colunas, Elencos com gols e cartões, vôlei por sets, pênaltis, apito final.
   - Para testar: backend local com uma partida `IN_PROGRESS` e a mesa (gestão) registrando lances. Rede cheia: baixar
     `DEFAULT_MAX_REQUESTS` em `core/realtime/ip_rate_limiter.py` no backend local.
-- **Próximo:** fluxo 3 (seção `t3` do protótipo), plano primeiro.
+- **Fluxo 3, Entrar quando precisar:** plano em `docs/superpowers/plans/2026-12-14-f3-login.md`, aguardando aprovação.
+  - Proposta de escopo: conquistas, selos e troca de foto (`+ BACK`) ficam para o fluxo 9; "Me avise", sino e "Inscrever"
+    já pedem login, mas a ação em si chega com os fluxos 8 e 4; a engrenagem do Você abre "Sair da conta?" até os Ajustes (fluxo 8).
+  - Backend: callback mobile volta ao app com `?erro=` em vez de 400 JSON.
 - **Ordem restante:** 3–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
