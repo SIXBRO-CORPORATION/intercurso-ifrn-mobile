@@ -27,6 +27,7 @@ export const colors = {
     onLight: '#0e100f',
     scrim: 'rgba(0,0,0,0.55)',
     tabBar: 'rgba(14,16,15,0.94)',
+    shadow: '#000000',
     transparent: 'transparent',
 } as const;
 
