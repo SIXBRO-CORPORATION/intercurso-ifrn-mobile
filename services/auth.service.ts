@@ -8,6 +8,7 @@ import { AuthCallbackParams, AuthCancelledError, AuthFailedError } from '@/types
 
 const AUTH_CALLBACK_PATH = 'callback';
 const SUAP_LOGIN_ENDPOINT = '/auth/login/suap';
+const COLD_START_CALLBACK = /\/(?:--\/)?callback(?:[/?#]|$)/i;
 
 class AuthService {
 
@@ -50,6 +51,18 @@ class AuthService {
         await tokenManager.setTokens(queryParams.token, queryParams.refresh_token ?? '');
 
         return this.getMe();
+    }
+
+    async adoptColdStartCallback(): Promise<void> {
+        const initialUrl = await Linking.getInitialURL();
+        if (!initialUrl) return;
+
+        if (!COLD_START_CALLBACK.test(initialUrl)) return;
+
+        const { queryParams } = Linking.parse(initialUrl) as { queryParams: AuthCallbackParams | null };
+        if (!queryParams?.token) return;
+
+        await tokenManager.setTokens(queryParams.token, queryParams.refresh_token ?? '');
     }
 
     async getMe(): Promise<User> {

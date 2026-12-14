@@ -1,3 +1,4 @@
+import { useNetworkState } from 'expo-network';
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { queryClient } from '@/QueryClient';
 import { authService } from '@/services/auth.service';
@@ -105,8 +106,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return () => setSessionExpiredCallback(null);
     }, []);
 
+    const network = useNetworkState();
+    const online = network.isConnected !== false && network.isInternetReachable !== false;
+
+    useEffect(() => {
+        if (online && !user && !isInitializing) void fetchUser();
+    }, [online]);
+
     useEffect(() => {
         (async () => {
+            await authService.adoptColdStartCallback().catch(() => undefined);
             await fetchUser();
             setIsInitializing(false);
         })();
