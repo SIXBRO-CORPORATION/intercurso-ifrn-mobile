@@ -93,7 +93,7 @@ app/                     rotas (expo-router), finas. _layout.tsx: fontes e `Root
                          (tabs)/_layout.tsx envolve as abas no SeasonGate. match/[id].tsx: partida (sem animação do router; quem anima é o morph)
 features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
                          season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida (agendada, ao vivo, encerrada). shell: raiz do app, splash, push, barra de abas
-                         auth: pedido de login sob demanda (sheet, `useRequireAuth`). profile: aba Você (sem conta, com conta, sair)
+                         auth: pedido de login sob demanda (sheet, `useRequireAuth`). profile: aba Você (sem conta, com conta, convite da temporada, Minha equipe, sair)
 components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
 components/motion/       morph (container transform), presence…
 theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)

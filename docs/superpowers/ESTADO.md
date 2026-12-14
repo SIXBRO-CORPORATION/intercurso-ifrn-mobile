@@ -54,6 +54,10 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - Backend `feat/v2-f3-login` → `main`: callback mobile volta ao app com `?erro=` em vez de 400 JSON.
   - Mobile `feat/v2-f3-login` → `refactor/design-v2`: `features/auth` (sheet de pedido com variantes por ação, sessão
     expirada, erro do SUAP e sem rede via `expo-network`), `features/profile` (Você sem conta, skeleton, com conta, sair).
+  - Você com conta (2026-12-14, estados novos do protótipo): cabeçalho centralizado (avatar 96, "Primeira temporada" para
+    quem nunca teve equipe), convite com prazo das inscrições para aluno sem equipe na temporada, linha "Minha equipe"
+    para quem tem. Números da temporada, selos, cartão trancado e aviso de retrospectiva ficam para o fluxo 9.
+    "Ver modalidades" e "Criar equipe" abrem o Início; a linha "Minha equipe" ainda não abre nada (fluxo 4).
     Sessão só expira no 401 do `/auth/refresh`; queda de rede não desloga mais.
   - Precisa de dev build novo (`expo-network` é nativo).
   - Escopo combinado: conquistas, selos e foto ficam para o fluxo 9; "Me avise" e sino pedem login mas a ação chega

@@ -29,6 +29,8 @@ export const colors = {
     liveFlash: 'rgba(52,210,123,0.14)',
     liveFlashClear: 'rgba(52,210,123,0)',
     liveFlashMinute: '#132b1e',
+    liveGlow: 'rgba(52,210,123,0.14)',
+    liveGlowClear: 'rgba(52,210,123,0)',
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',
