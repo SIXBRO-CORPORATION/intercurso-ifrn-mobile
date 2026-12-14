@@ -40,13 +40,12 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 ## Onde paramos
 
 - **F0 (fundação):** mergeada em `refactor/design-v2` (PR #1).
-- **Fluxo 1, Descoberta:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
-  - Mobile: `feat/v2-f1-discovery` → `refactor/design-v2`. Abertura (splash escuro + logo que voa para o Início), portão da temporada
-    (sem temporada, sem conexão), Início por status, Jogos, Partida com morph da linha.
-  - Backend: `feat/v2-f1-discovery` → `main`. `location` na partida (migração v21) e filtro `match_type` na lista pública.
+- **Fluxo 1, Descoberta:** mergeado (mobile PR #2 em `refactor/design-v2`; backend PR #87 em `main`).
   - Para testar com dados é preciso backend com temporada: produção (`.env`) não tem nenhuma. Opção local: `compose.dev.yml` + `seeds/dev_seed.py`.
   - O `android/` precisa de `npx expo prebuild --platform android` antes do dev build, para o splash novo entrar.
-- **Próximo:** fluxo 2 (seção `t2` do protótipo), plano primeiro.
+- **Fluxo 2, Ao vivo:** plano em `docs/superpowers/plans/2026-12-14-f2-live.md`, aguardando aprovação. Branch `feat/v2-f2-live`.
+  Só mobile: a seção `t2` não tem `+ BACK`.
+- **Próximo:** aprovar o plano do fluxo 2 e implementar (execução inline, "Nativo").
 - **Ordem restante:** 2–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
