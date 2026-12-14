@@ -10,9 +10,11 @@ type ScreenProps = {
     withTabBar?: boolean;
     refreshControl?: React.ReactElement<RefreshControlProps>;
     footer?: ReactNode;
+    /** Floats above the content at the top of the screen without taking layout space. */
+    overlay?: ReactNode;
 };
 
-export function Screen({ children, scroll = true, withTabBar = true, refreshControl, footer }: ScreenProps) {
+export function Screen({ children, scroll = true, withTabBar = true, refreshControl, footer, overlay }: ScreenProps) {
     const insets = useSafeAreaInsets();
     const bottom = (withTabBar ? TAB_BAR_CONTENT_HEIGHT : 0) + insets.bottom + spacing.s24;
 
@@ -31,6 +33,11 @@ export function Screen({ children, scroll = true, withTabBar = true, refreshCont
                 <View style={[styles.fill, { paddingBottom: bottom }]}>{children}</View>
             )}
             {footer}
+            {overlay ? (
+                <View pointerEvents="box-none" style={[styles.overlay, { top: insets.top }]}>
+                    {overlay}
+                </View>
+            ) : null}
         </View>
     );
 }
@@ -42,5 +49,10 @@ const styles = StyleSheet.create({
     },
     fill: {
         flex: 1,
+    },
+    overlay: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
     },
 });

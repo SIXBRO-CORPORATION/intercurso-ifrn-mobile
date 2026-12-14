@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { colors } from '@/theme';
 import { queryKeys } from '@/utils/query-keys';
 
-const HIDDEN_SPINNER = [colors.transparent];
+const SPINNER_COLORS = [colors.text];
 
 export function useQuietRefresh() {
     const queryClient = useQueryClient();
@@ -26,9 +26,9 @@ export function useQuietRefresh() {
         <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={HIDDEN_SPINNER}
-            tintColor={colors.transparent}
-            progressBackgroundColor={colors.transparent}
+            colors={SPINNER_COLORS}
+            tintColor={colors.textMuted}
+            progressBackgroundColor={colors.raised}
         />
     );
 

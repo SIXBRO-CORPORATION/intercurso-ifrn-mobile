@@ -51,6 +51,9 @@ const styles = StyleSheet.create({
         width: sizes.dayCircle,
         height: sizes.dayCircle,
         borderRadius: sizes.dayCircle / 2,
+        // Android drops the radius when the background is added after the first render; keep one from the start.
+        backgroundColor: colors.transparent,
+        overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
     },

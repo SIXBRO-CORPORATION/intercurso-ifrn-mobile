@@ -11,14 +11,16 @@ const BANNER_ICON = 18;
 type OfflineBannerProps = {
     notice: ConnectionNotice;
     updatedAt: number;
+    /** Rendered in a screen overlay: drops the in-flow margin and lifts off the content. */
+    floating?: boolean;
 };
 
-export function OfflineBanner({ notice, updatedAt }: OfflineBannerProps) {
+export function OfflineBanner({ notice, updatedAt, floating = false }: OfflineBannerProps) {
     if (!notice) return null;
     const offline = notice === 'offline';
 
     return (
-        <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.banner} accessibilityLiveRegion="polite">
+        <Animated.View entering={FadeIn} exiting={FadeOut} style={[styles.banner, floating && styles.floating]} accessibilityLiveRegion="polite">
             <Icon name={offline ? 'wifi_off' : 'check'} size={BANNER_ICON} color={offline ? colors.textMuted : colors.live} />
             <Text variant="subtitle" style={styles.label}>
                 {offline ? 'Sem conexão' : 'Atualizado agora'}
@@ -43,6 +45,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: spacing.s8,
         backgroundColor: colors.field,
+    },
+    floating: {
+        marginTop: spacing.s8,
+        backgroundColor: colors.raised,
     },
     label: {
         flex: 1,

@@ -23,11 +23,16 @@ type MorphContextValue = {
     measure: (id: string) => Promise<Rect | null>;
     expand: (id: string, options: ExpandOptions) => Promise<void>;
     collapse: (id: string, onCollapsed?: () => void) => Promise<void>;
+    /** Called by the destination once it has painted, so the expand overlay can leave without exposing the origin. */
+    landed: () => void;
     activeId: SharedValue<string | null>;
     progress: SharedValue<number>;
 };
 
 type OverlayState = { from: Rect; preview?: () => ReactNode; sourceRadius: number } | null;
+
+// Upper bound for a destination that never reports landing; past it the overlay leaves anyway.
+const LANDING_TIMEOUT_MS = 1500;
 
 const MorphContext = createContext<MorphContextValue | null>(null);
 
@@ -38,6 +43,7 @@ export function MorphProvider({ children }: { children: ReactNode }) {
     const activeId = useSharedValue<string | null>(null);
     const progress = useSharedValue(0);
     const [overlay, setOverlay] = useState<OverlayState>(null);
+    const pendingLanding = useRef<(() => void) | null>(null);
     const screenRect = useCallback(() => ({ x: 0, y: 0, width: window.width, height: window.height }), [window.width, window.height]);
 
     const register = useCallback((id: string, ref: RefObject<View | null>) => {
@@ -83,18 +89,26 @@ export function MorphProvider({ children }: { children: ReactNode }) {
             setOverlay({ from, preview: renderPreview, sourceRadius });
             await new Promise<void>((resolve) =>
                 animateTo(1, () => {
-                    onExpanded();
-                    setTimeout(() => {
+                    const release = () => {
+                        clearTimeout(timeout);
+                        pendingLanding.current = null;
                         setOverlay(null);
                         activeId.value = null;
                         progress.value = 0;
                         resolve();
-                    }, 80);
+                    };
+                    const timeout = setTimeout(release, LANDING_TIMEOUT_MS);
+                    pendingLanding.current = release;
+                    onExpanded();
                 })
             );
         },
         [activeId, animateTo, measure, progress]
     );
+
+    const landed = useCallback(() => {
+        pendingLanding.current?.();
+    }, []);
 
     const collapse = useCallback(
         async (id: string, onCollapsed?: () => void) => {
@@ -115,8 +129,8 @@ export function MorphProvider({ children }: { children: ReactNode }) {
     );
 
     const value = useMemo(
-        () => ({ register, measure, expand, collapse, activeId, progress }),
-        [register, measure, expand, collapse, activeId, progress]
+        () => ({ register, measure, expand, collapse, landed, activeId, progress }),
+        [register, measure, expand, collapse, landed, activeId, progress]
     );
 
     const screen = { x: 0, y: 0, width: window.width, height: window.height };

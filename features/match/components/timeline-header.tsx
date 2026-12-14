@@ -1,14 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
+import { TimelineAxis } from './timeline-axis';
 
 const PILL_HEIGHT = 28;
-const AXIS_WIDTH = 1;
+const PILL_BORDER = 1;
 
 export function TimelineHeader({ label }: { label: string }) {
     return (
         <View style={styles.header}>
-            <View style={styles.axis} />
+            <TimelineAxis />
             <View style={styles.pill}>
                 <Text variant="captionBold" color="textSoft">
                     {label}
@@ -23,20 +24,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: spacing.s10,
     },
-    axis: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: '50%',
-        width: AXIS_WIDTH,
-        backgroundColor: colors.divider,
-    },
     pill: {
         height: PILL_HEIGHT,
         justifyContent: 'center',
         paddingHorizontal: spacing.s12,
         borderRadius: radius.r14,
-        borderWidth: AXIS_WIDTH,
+        borderWidth: PILL_BORDER,
         borderColor: colors.raisedAlt,
         backgroundColor: colors.bg,
     },

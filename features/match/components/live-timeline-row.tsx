@@ -6,13 +6,13 @@ import { colors, spacing } from '@/theme';
 import type { LiveEvent } from '../live-timeline';
 import { eventMinute } from '../match-labels';
 import { EventGlyph } from './event-glyph';
+import { TimelineAxis } from './timeline-axis';
 
 const ICON_COLUMN = 22;
 const MINUTE_COLUMN = 40;
 const MINUTE_MIN_WIDTH = 28;
 const FLASH_IN_MS = 150;
 const FLASH_OUT_MS = 1200;
-const AXIS_WIDTH = 1;
 const POINT_DOT = 7;
 
 type LiveTimelineRowProps = {
@@ -85,7 +85,7 @@ export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimeline
 
     return (
         <Animated.View style={[styles.row, rowStyle]}>
-            <View style={styles.axis} />
+            <TimelineAxis />
             {side === 'left' ? text : <View style={styles.text} />}
             {side === 'left' ? glyph : empty}
             <View style={styles.minuteColumn}>
@@ -112,14 +112,6 @@ const styles = StyleSheet.create({
         gap: spacing.s6,
         paddingVertical: spacing.s10,
         paddingHorizontal: spacing.s16,
-    },
-    axis: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: '50%',
-        width: AXIS_WIDTH,
-        backgroundColor: colors.divider,
     },
     text: {
         flex: 1,

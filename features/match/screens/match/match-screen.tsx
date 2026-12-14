@@ -10,6 +10,7 @@ import { MatchTopBar } from '../../components/match-top-bar';
 import { SHARE_FOOTER_SPACE, ShareFooter } from '../../components/share-footer';
 import { useCloseMatch } from '../../hooks/use-close-match';
 import { useLiveMatch } from '../../hooks/use-live-match';
+import { useReportMatchLanded } from '../../hooks/use-report-match-landed';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
@@ -23,6 +24,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
     const { match, error, refetch, state, reconnectedAt, retry, bump, flashId, toast, annulled, watchedLive } =
         useLiveMatch(matchId);
     const close = useCloseMatch(matchId);
+    useReportMatchLanded();
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
     const hero: MatchHeroData | undefined = match ? { ...preview, ...match, group_name: preview?.group_name } : preview;

@@ -37,9 +37,15 @@ export function HomeScreen() {
     const todayTitle = `${formatLongDay(today)}${count > 0 ? ` (${count} ${count === 1 ? 'jogo' : 'jogos'})` : ''}`;
 
     return (
-        <Screen refreshControl={refreshControl}>
+        <Screen
+            refreshControl={refreshControl}
+            overlay={<OfflineBanner notice={notice === 'updated' ? notice : null} updatedAt={0} floating />}
+        >
             <HomeHeader seasonName={season?.name ?? null} />
-            <OfflineBanner notice={notice} updatedAt={inProgress ? todayQuery.dataUpdatedAt : seasonQuery.dataUpdatedAt} />
+            <OfflineBanner
+                notice={notice === 'offline' ? notice : null}
+                updatedAt={inProgress ? todayQuery.dataUpdatedAt : seasonQuery.dataUpdatedAt}
+            />
             {inProgress && !matches && todayQuery.error ? (
                 <>
                     <DayHeading title="Hoje" subtitle={formatLongDay(today)} />
