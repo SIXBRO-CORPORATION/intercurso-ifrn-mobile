@@ -1,7 +1,8 @@
 import { Easing } from 'react-native-reanimated';
 
 export const motion = {
-    duration: { fast: 150, base: 250, morph: 420, pulse: 1200 },
+    // splash: o logo encolhe até o cabeçalho; somado à espera pelo alvo, a abertura fica em até 600 ms.
+    duration: { fast: 150, base: 250, morph: 420, pulse: 1200, splash: 450 },
     easing: {
         // "Suave" do protótipo: o padrão de toda transformação.
         standard: Easing.bezier(0.2, 0.8, 0.2, 1),

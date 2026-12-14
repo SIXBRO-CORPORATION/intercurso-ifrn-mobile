@@ -28,6 +28,8 @@ export const textStyles = {
     display: { fontFamily: fontFamily.extrabold, fontSize: 34, lineHeight: 40, letterSpacing: em(34, -0.02) },
     title: { fontFamily: fontFamily.extrabold, fontSize: 28, lineHeight: 34, letterSpacing: em(28, -0.02) },
     headline: { fontFamily: fontFamily.extrabold, fontSize: 22, lineHeight: 26 },
+    // Título de estado de tela inteira (sem conexão, sem temporada, dia vazio).
+    stateTitle: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 24 },
     section: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 22 },
     bodyStrong: { fontFamily: fontFamily.bold, fontSize: 15, lineHeight: 20 },
     body: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20 },

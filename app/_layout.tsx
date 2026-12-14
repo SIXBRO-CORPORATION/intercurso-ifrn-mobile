@@ -16,6 +16,7 @@ import { pushNotificationService, type RemoteMessage } from '@/services/notifica
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/QueryClient';
 import { colors, fonts, navigationTheme } from '@/theme';
+import { SplashOverlay } from '@/features/shell';
 
 export {
     ErrorBoundary,
@@ -144,6 +145,7 @@ function RootLayoutNav() {
                                     <SplashGate />
                                     <PushNotificationListener />
                                     <RootNavigator />
+                                    <SplashOverlay />
                                 </MorphProvider>
                             </AuthProvider>
                         </ToastProvider>
