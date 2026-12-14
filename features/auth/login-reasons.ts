@@ -1,5 +1,4 @@
 import type { IconName } from '@/components/ui';
-import { displayName } from '@/utils/person-name';
 
 export type LoginReason =
     | { kind: 'notify'; home: string; away: string }
@@ -58,7 +57,7 @@ export const LOGIN_FAILED_COPY = {
 } as const satisfies Omit<LoginCopy, 'finish'>;
 
 export function expiredCopy(name: string, reason: LoginReason): { title: string; text: string } {
-    const first = displayName(name).split(' ')[0] ?? name;
+    const first = name.trim().split(/\s+/)[0] ?? name;
     return {
         title: `Entre de novo, ${first}`,
         text: `Faz tempo que você não abre o app. Entre para terminar de ${loginCopy(reason).finish}.`,

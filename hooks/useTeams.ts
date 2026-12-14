@@ -8,11 +8,10 @@ function isClientError(error: unknown): boolean {
     return error instanceof ApiError && error.status >= 400 && error.status < 500;
 }
 
-export function useTeams(filters?: TeamListFilters, options?: { enabled?: boolean }) {
+export function useTeams(filters?: TeamListFilters) {
     return useQuery({
         queryKey: queryKeys.teams.list(filters),
         queryFn: ({ signal }) => teamService.listTeams(filters, signal),
-        enabled: options?.enabled ?? true,
     });
 }
 
