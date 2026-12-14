@@ -4,6 +4,7 @@ import { Share, StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { spacing } from '@/theme';
 import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
+import { CrowdedNotice } from '../../components/crowded-notice';
 import { LiveFailedBanner } from '../../components/live-failed-banner';
 import { LiveHero } from '../../components/live-hero';
 import { LiveToast } from '../../components/live-toast';
@@ -18,6 +19,7 @@ import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
 import { LiveEventsSection } from './live-events-section';
+import { LiveRostersSection } from './live-rosters-section';
 import { MatchFacts } from './match-facts';
 import { MatchSkeleton } from './match-skeleton';
 import { RostersSection } from './rosters-section';
@@ -83,8 +85,9 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                     ) : live || watchedLive ? (
                         <>
                             <MatchTabs value={tab} onChange={setTab} />
+                            {live && channel === 'crowded' && <CrowdedNotice onLogin={later} />}
                             {tab === 'rosters' ? (
-                                <RostersSection match={match} />
+                                <LiveRostersSection match={match} annulled={annulled} />
                             ) : (
                                 <LiveEventsSection match={match} annulled={annulled} flashId={flashId} />
                             )}
