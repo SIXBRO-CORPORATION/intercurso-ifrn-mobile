@@ -93,6 +93,7 @@ app/                     rotas (expo-router), finas. _layout.tsx: fontes e `Root
                          (tabs)/_layout.tsx envolve as abas no SeasonGate. match/[id].tsx: partida (sem animação do router; quem anima é o morph)
 features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
                          season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida (agendada, ao vivo, encerrada). shell: raiz do app, splash, push, barra de abas
+                         auth: pedido de login sob demanda (sheet, `useRequireAuth`). profile: aba Você (sem conta, com conta, sair)
 components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
 components/motion/       morph (container transform), presence…
 theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)
@@ -115,6 +116,8 @@ utils/                   campus-calendar team-initials http-client storage query
 | Linha → partida (morph) | `features/match/match-morph.ts`, `hooks/use-open-match.tsx`, `hooks/use-close-match.ts` |
 | Partida ao vivo (canal, gol, anulado, rede cheia) | `hooks/useRealtime.ts` (`useMatchLive`), `features/match/hooks/use-live-match.ts`, `features/match/live-timeline.ts` |
 | Frase dos pênaltis | `features/match/penalty-tension.ts` |
+| Ação que exige conta | `useRequireAuth()(reason, run, originId)` de `features/auth`; spinner no botão com `useLoginBusy(originId)`. Frases em `features/auth/login-reasons.ts` |
+| Sessão expirada | `setSessionExpiredCallback` em `utils/http-client.ts` (só no 401 do `/auth/refresh`); nome lembrado em `lastUserName` (`utils/storage.ts`) |
 
 ---
 
@@ -131,7 +134,8 @@ utils/                   campus-calendar team-initials http-client storage query
 | `queryKeys.matches.range` | Tudo sob `['matches','range']` tem que ser `MatchListItemResponse[]`: o realtime remenda como lista. Objeto único vai em `matches.next`/`matches.stats` |
 | Id do morph | `matchMorphId(id, superfície)`: Início e Jogos ficam montados juntos; o mesmo id nas duas faz a animação sair da aba escondida |
 | Navegação dinâmica | Fora dos tipos gerados: `router.push(\`/x/${id}\` as never)` |
-| Logout | Ainda não limpa o cache do React Query |
+| Pedido de login pendente | Fica só em memória no `LoginRequestProvider`. Se o app reiniciar durante o SUAP, a pessoa entra e fica no Início, sem concluir a ação |
+| Erro do SUAP no app | O backend volta pelo deep link com `?erro=login_falhou` ou `state_invalido` (`AuthFailedError`). Cancelar vira `AuthCancelledError` e não mostra nada |
 | Lance anulado | O backend apaga o evento; o riscado só existe na memória da tela (`useLiveMatch().annulled`). Reabrir a partida perde o histórico |
 | Canal da partida | Só abre com a partida `IN_PROGRESS` (o backend devolve 409). 429 no ticket ou evento `error` `connection_limit` → estado `crowded`, consulta a cada 15 s |
 

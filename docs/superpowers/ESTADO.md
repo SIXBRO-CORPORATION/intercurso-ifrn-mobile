@@ -50,11 +50,15 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
     falhou, rede cheia), topo ao vivo, Lances em duas colunas, Elencos com gols e cartões, vôlei por sets, pênaltis, apito final.
   - Para testar: backend local com uma partida `IN_PROGRESS` e a mesa (gestão) registrando lances. Rede cheia: baixar
     `DEFAULT_MAX_REQUESTS` em `core/realtime/ip_rate_limiter.py` no backend local.
-- **Fluxo 3, Entrar quando precisar:** plano em `docs/superpowers/plans/2026-12-14-f3-login.md`, aguardando aprovação.
-  - Proposta de escopo: conquistas, selos e troca de foto (`+ BACK`) ficam para o fluxo 9; "Me avise", sino e "Inscrever"
-    já pedem login, mas a ação em si chega com os fluxos 8 e 4; a engrenagem do Você abre "Sair da conta?" até os Ajustes (fluxo 8).
-  - Backend: callback mobile volta ao app com `?erro=` em vez de 400 JSON.
-- **Ordem restante:** 3–8, M5, M3, M4, M1, M2, M6, 9.
+- **Fluxo 3, Entrar quando precisar:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
+  - Backend `feat/v2-f3-login` → `main`: callback mobile volta ao app com `?erro=` em vez de 400 JSON.
+  - Mobile `feat/v2-f3-login` → `refactor/design-v2`: `features/auth` (sheet de pedido com variantes por ação, sessão
+    expirada, erro do SUAP e sem rede via `expo-network`), `features/profile` (Você sem conta, skeleton, com conta, sair).
+    Sessão só expira no 401 do `/auth/refresh`; queda de rede não desloga mais.
+  - Precisa de dev build novo (`expo-network` é nativo).
+  - Escopo combinado: conquistas, selos e foto ficam para o fluxo 9; "Me avise" e sino pedem login mas a ação chega
+    no fluxo 8; "Inscrever" pede login e abre a aba Você até o fluxo 4; a engrenagem do Você abre "Sair da conta?" até os Ajustes (fluxo 8).
+- **Ordem restante:** 4–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
 
