@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { spacing } from '@/theme';
@@ -7,6 +8,7 @@ import { LiveFailedBanner } from '../../components/live-failed-banner';
 import { LiveHero } from '../../components/live-hero';
 import { LiveToast } from '../../components/live-toast';
 import { MatchHero, type MatchHeroData } from '../../components/match-hero';
+import { MatchTabs, type MatchTab } from '../../components/match-tabs';
 import { MatchTopBar } from '../../components/match-top-bar';
 import { SHARE_FOOTER_SPACE, ShareFooter } from '../../components/share-footer';
 import { useCloseMatch } from '../../hooks/use-close-match';
@@ -15,13 +17,16 @@ import { livePause } from '../../live-timeline';
 import { matchPreview } from '../../match-preview-store';
 import { matchShareText } from '../../match-share';
 import { GoalsSection } from './goals-section';
+import { LiveEventsSection } from './live-events-section';
 import { MatchFacts } from './match-facts';
 import { MatchSkeleton } from './match-skeleton';
 import { RostersSection } from './rosters-section';
 
 // 1.4 Partida e 2 Ao vivo: um jogo, quando, onde e quem. O topo vem da linha tocada; o resto espera o GET.
 export function MatchScreen({ matchId }: { matchId: string }) {
-    const { match, error, refetch, state, reconnectedAt, retry, bump, toast } = useLiveMatch(matchId);
+    const { match, error, refetch, state, reconnectedAt, retry, bump, flashId, toast, annulled, watchedLive } =
+        useLiveMatch(matchId);
+    const [tab, setTab] = useState<MatchTab>('events');
     const close = useCloseMatch(matchId);
     const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
@@ -75,6 +80,15 @@ export function MatchScreen({ matchId }: { matchId: string }) {
                     )}
                     {match.status === 'SCHEDULED' ? (
                         <RostersSection match={match} />
+                    ) : live || watchedLive ? (
+                        <>
+                            <MatchTabs value={tab} onChange={setTab} />
+                            {tab === 'rosters' ? (
+                                <RostersSection match={match} />
+                            ) : (
+                                <LiveEventsSection match={match} annulled={annulled} flashId={flashId} />
+                            )}
+                        </>
                     ) : match.modality_configuration?.score_type === 'GOALS' ? (
                         <GoalsSection match={match} />
                     ) : null}

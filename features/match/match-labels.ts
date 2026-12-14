@@ -47,3 +47,8 @@ export function matchPausedAt(clockSeconds: number): string {
 export function matchClockAt(clockSeconds: number): string {
     return `às ${minutesSeconds(clockSeconds)} de jogo`;
 }
+
+// Minuto do lance na linha do tempo ao vivo: "08'".
+export function eventMinute(clockSeconds: number): string {
+    return `${String(Math.floor(Math.max(0, clockSeconds) / 60)).padStart(2, '0')}'`;
+}

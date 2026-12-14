@@ -111,10 +111,16 @@ export function useLiveMatch(matchId: string) {
         [later, showToast]
     );
 
+    // Quem viu o jogo ao vivo nesta tela continua com a linha do tempo ao vivo depois do apito.
+    const [watchedLive, setWatchedLive] = useState(false);
+    useEffect(() => {
+        if (match?.status === 'IN_PROGRESS') setWatchedLive(true);
+    }, [match?.status]);
+
     const { state, reconnectedAt, retry } = useMatchLive(
         match?.status === 'IN_PROGRESS' ? matchId : undefined,
         onChange
     );
 
-    return { match, error, refetch, state, reconnectedAt, retry, annulled, bump, flashId, toast };
+    return { match, error, refetch, state, reconnectedAt, retry, annulled, bump, flashId, toast, watchedLive };
 }

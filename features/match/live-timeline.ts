@@ -59,6 +59,8 @@ export function withRunningScore(
             after = `${penalties[0]} x ${penalties[1]}`;
         }
 
+        // Fim de tempo leva o placar do momento: vira o cabeçalho "Intervalo, 1 x 1".
+        if (CLOSES_PERIOD.has(event.event_type)) after = `${score[0]} x ${score[1]}`;
         const live: LiveEvent = { ...event, after, annulled: isAnnulled, period };
         if (CLOSES_PERIOD.has(event.event_type) && !isAnnulled) {
             period += 1;
