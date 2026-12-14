@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-// Háptico nunca pode quebrar a ação: falha silenciosa em aparelho sem motor.
 const safe = (run: () => Promise<void>) => () => {
     run().catch(() => undefined);
 };

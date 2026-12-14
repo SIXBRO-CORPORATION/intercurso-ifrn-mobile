@@ -41,7 +41,6 @@ function Kicks({ label, kicks, columns, nextHere }: { label: string; kicks: Matc
     );
 }
 
-// Disputa de pênaltis: uma linha por equipe, a próxima cobrança com contorno verde.
 export function PenaltyGrid({ team1, team2, team1Initials, team2Initials, next, tension }: PenaltyGridProps) {
     const columns = Math.max(REGULATION_KICKS, team1.length + (next === 1 ? 1 : 0), team2.length + (next === 2 ? 1 : 0));
     return (

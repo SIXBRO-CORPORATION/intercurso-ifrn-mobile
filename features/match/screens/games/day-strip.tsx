@@ -14,14 +14,12 @@ type DayStripProps = {
 
 const WEEKS = Array.from({ length: WEEKS_EACH_SIDE * 2 + 1 }, (_, position) => position - WEEKS_EACH_SIDE);
 
-// A faixa é calculada no aparelho e responde ao toque na hora; arrastar para o lado troca de semana.
 export function DayStrip({ seasonId, today, selected, onSelect }: DayStripProps) {
     const { width } = useWindowDimensions();
     const listRef = useRef<FlatList<number>>(null);
     const selectedWeek = weekIndexOf(selected, today);
     const position = Math.min(Math.max(selectedWeek + WEEKS_EACH_SIDE, 0), WEEKS.length - 1);
 
-    // Trocar de dia pela lista (arrasto) pode cruzar a semana: a faixa acompanha.
     useEffect(() => {
         listRef.current?.scrollToIndex({ index: position, animated: true });
     }, [position]);

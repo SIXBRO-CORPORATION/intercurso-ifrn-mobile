@@ -7,9 +7,7 @@ import { setToastCallback } from '@/utils/http-client';
 
 type UndoOptions = {
     message: string;
-    // Roda só se a pessoa tocar em "Desfazer" antes de a barra acabar.
     onUndo: () => void;
-    // Roda quando a janela de desfazer fecha sem desfazer (expirou ou foi substituída por outro toast).
     onCommit?: () => void;
 };
 
@@ -28,7 +26,6 @@ type ToastContextValue = {
 };
 
 const MESSAGE_MS = 3000;
-// Altura do conteúdo da barra de abas: o toast flutua logo acima dela.
 const TAB_BAR_CONTENT = 54;
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -40,7 +37,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const nextId = useRef(0);
 
-    // Fecha o toast atual. Um desfazer que não foi tocado é confirmado aqui, uma única vez.
     const settle = useCallback(() => {
         if (timerRef.current) clearTimeout(timerRef.current);
         timerRef.current = null;

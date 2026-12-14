@@ -10,8 +10,6 @@ type MorphSourceProps = {
     style?: StyleProp<ViewStyle>;
 };
 
-// Marca o elemento que vai se transformar (linha, card, botão). Enquanto a transformação acontece,
-// ele some no ritmo da casca que cresce a partir dele, e volta quando ela encolhe de novo.
 export function MorphSource({ id, children, style }: MorphSourceProps) {
     const ref = useRef<View>(null);
     const { register, activeId, progress } = useMorph();

@@ -4,8 +4,6 @@ import { colors, radius, sizes, spacing } from '@/theme';
 
 const BUTTON_PADDING = 14;
 
-// Rede cheia (ticket recusado): em vez de erro, o placar segue por consulta e o login dá lances na hora,
-// porque o limite de quem entra é por pessoa, não pelo IP do Wi-Fi do campus.
 export function CrowdedNotice({ onLogin }: { onLogin: () => void }) {
     return (
         <View style={styles.notice}>

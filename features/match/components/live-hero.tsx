@@ -17,16 +17,13 @@ type LiveHeroProps = {
     pause: LivePause;
     bump: 1 | 2 | null;
     reconnectedAt: number | null;
-    // Vôlei e pênaltis trocam o que fica no centro e embaixo de cada time.
     score?: [number, number];
     clockLine?: ReactNode;
     teamFooters?: [ReactNode, ReactNode];
     context?: string;
-    // Apito final com a tela aberta: quem perdeu vai para o cinza.
     winnerId?: string | null;
 };
 
-// 2.1 Topo da partida ao vivo: o placar é o maior elemento da tela.
 export function LiveHero({ match, state, pause, bump, reconnectedAt, score, clockLine, teamFooters, context, winnerId }: LiveHeroProps) {
     const [score1, score2] = score ?? [match.team1?.score ?? 0, match.team2?.score ?? 0];
     const lost1 = isLoser(winnerId, match.team1?.team_id);

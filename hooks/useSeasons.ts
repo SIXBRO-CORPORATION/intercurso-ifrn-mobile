@@ -55,7 +55,6 @@ export function useSeasonDetails(seasonId: string) {
     });
 }
 
-
 export function useActiveSeason() {
     return useQuery({
         queryKey: queryKeys.seasons.active(),

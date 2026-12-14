@@ -2,8 +2,6 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
-// Marca na lista de Jogos onde o dia está agora: o que vem antes já aconteceu ou está rolando.
-// Sem conexão a lista é foto antiga: a marca fica cinza, nada parece ao vivo.
 export function NowDivider({ offline = false }: { offline?: boolean }) {
     return (
         <View style={styles.row} accessibilityRole="text" accessibilityLabel="Agora">

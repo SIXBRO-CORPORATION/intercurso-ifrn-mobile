@@ -1,4 +1,3 @@
-
 const CAMPUS_NAME_BY_SIGLA: Record<string, string> = {
     PF: 'Pau dos Ferros',
     CNAT: 'Natal Central',

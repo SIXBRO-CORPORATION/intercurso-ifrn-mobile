@@ -5,7 +5,6 @@ import type { MatchPublicResponse } from '@/types/match';
 
 const FACT_ICON = 20;
 
-// "2 tempos de 20 min" / "Melhor de 3 sets".
 function formatText(config: MatchPublicResponse['modality_configuration']): string | null {
     if (!config) return null;
     if (config.sets_to_win) return `Melhor de ${config.sets_to_win * 2 - 1} sets`;

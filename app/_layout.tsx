@@ -119,11 +119,9 @@ function RootNavigator() {
         return null;
     }
 
-    // Leitura é pública (ADR 0004): todo mundo entra direto nas abas; o login nasce de uma ação.
     return (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
             <Stack.Screen name="(tabs)" />
-            {/* Sem animação do router: quem anima é a linha que cresce até virar a partida (Morph). */}
             <Stack.Screen name="match/[id]" options={{ animation: 'none' }} />
         </Stack>
     );
@@ -131,7 +129,6 @@ function RootNavigator() {
 
 function RootLayoutNav() {
     const navigationRef = useNavigationContainerRef();
-    // O plugin de devtools tipa o ref com a cópia própria do react-navigation; em runtime é o mesmo objeto.
     useReactNavigationDevTools(navigationRef as unknown as Parameters<typeof useReactNavigationDevTools>[0]);
     useReactQueryDevTools(queryClient);
 

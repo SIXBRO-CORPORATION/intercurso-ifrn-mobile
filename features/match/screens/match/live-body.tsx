@@ -22,13 +22,11 @@ type LiveBodyProps = {
     onLogin: () => void;
 };
 
-// Corpo da partida acompanhada ao vivo: Lances e Elencos (e a tabela de sets no vôlei).
 export function LiveBody({ match, state, live, annulled, flashId, onLogin }: LiveBodyProps) {
     const [tab, setTab] = useState<MatchTab>('events');
     const volley = match.modality_configuration?.score_type === 'SETS';
     const shootout = match.penalty_shootout;
     const kicks = shootout ? shootout.team1.length + shootout.team2.length : 0;
-    // Quem abriu a disputa: a primeira cobrança da linha do tempo.
     const firstPenalty = [...match.timeline]
         .filter((event) => event.event_type === 'PENALTY_GOAL' || event.event_type === 'PENALTY_MISS')
         .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? ''))[0];

@@ -9,7 +9,6 @@ type GamesEmptyProps = {
     day: DayKey;
     today: DayKey;
     modalityName: string | null;
-    // undefined = ainda procurando; null = não há próximo jogo.
     next: MatchListItemResponse | null | undefined;
     onGoTo: (day: DayKey) => void;
     onClearFilter: () => void;
@@ -17,19 +16,16 @@ type GamesEmptyProps = {
 
 const ARROW = 18;
 
-// "no domingo" / "no sábado" / "na segunda"; hoje é "hoje".
 function onDay(day: DayKey, today: DayKey): string {
     if (day === today) return 'hoje';
     const name = weekdayLong(day).toLowerCase();
     return name === 'domingo' || name === 'sábado' ? `no ${name}` : `na ${name}`;
 }
 
-// Toda tela vazia aponta para um próximo passo concreto.
 export function GamesEmpty({ day, today, modalityName, next, onGoTo, onClearFilter }: GamesEmptyProps) {
     const title = modalityName ? `Nenhum jogo de ${modalityName} ${onDay(day, today)}` : `Nenhum jogo ${onDay(day, today)}`;
     const nextDay = next?.scheduled_date ? campusDayKey(next.scheduled_date) : null;
     const nextName = nextDay ? weekdayLong(nextDay).toLowerCase() : '';
-    // Dia seguinte basta pelo nome; mais longe, o número ajuda ("quarta, 16").
     const nextLabel = nextDay && nextDay !== addDays(day, 1) ? `${nextName}, ${dayOfMonth(nextDay)}` : nextName;
 
     return (
@@ -65,7 +61,6 @@ function PillButton({ label, arrow = false, onPress }: { label: string; arrow?: 
 
 const EMPTY_TOP = 120;
 const PILL_HEIGHT = 40;
-// 40 de altura + 2 de cada lado = alvo mínimo de 44.
 const HIT_SLOP = 2;
 
 const styles = StyleSheet.create({

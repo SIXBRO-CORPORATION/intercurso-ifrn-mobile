@@ -59,13 +59,10 @@ function mergeMatchIntoListItem(item: MatchListItemResponse, match: MatchPublicR
 
 const RECONNECT_BASE_DELAY_MS = 1000;
 const RECONNECT_MAX_DELAY_MS = 15000;
-// Partida: espera 1, 2, 4, 8 s e fica em 8 s. Depois de 30 s sem canal a tela assume que caiu de vez.
 const MATCH_RECONNECT_MAX_DELAY_MS = 8000;
 const MATCH_FAILED_AFTER_MS = 30000;
-// Rede cheia: consulta pública a cada 15 s e uma nova tentativa de canal a cada 60 s.
 const CROWDED_POLL_MS = 15000;
 const CROWDED_RETRY_MS = 60000;
-// Duas vezes o batimento do backend (15 s) sem notícia do canal: caiu.
 const MATCH_SILENCE_MS = 35000;
 const HEARTBEAT_EVENT = 'heartbeat';
 
@@ -80,8 +77,6 @@ function isConnectionLimit(data: string): boolean {
     }
 }
 
-// Canal de uma partida em andamento. Cada mudança chega em onChange com a partida de antes e a de depois,
-// para a tela decidir o que destacar. retry() zera a espera e tenta já (toque em "Toque para recarregar").
 export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHandler) {
     const queryClient = useQueryClient();
     const [state, setState] = useState<LiveChannelState>('closed');
@@ -98,8 +93,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
 
         const detailKey = queryKeys.matches.detail(matchId);
         let mounted = true;
-        // Cada tentativa de conexão tem um número; a que não é mais a atual para em cada await e
-        // ignora os próprios eventos. Sem isso, duas tentativas juntas abrem dois canais e um vaza.
         let generation = 0;
         let attempt = 0;
         let lostAt: number | null = null;
@@ -137,8 +130,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             queryClient.invalidateQueries({ queryKey: queryKeys.brackets.all });
         };
 
-        // GET da partida. Devolve false quando ela não está mais em andamento (não há canal para abrir).
-        // Na primeira abertura não avisa a tela: o que mudou desde o cache não é "enquanto você estava fora".
         const sync = async (): Promise<boolean> => {
             try {
                 const next = await matchService.getMatchState(matchId);
@@ -166,8 +157,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             timer = setTimeout(connect, delay);
         };
 
-        // Rede que troca (Wi-Fi ↔ 4G) pode deixar o canal meio aberto, sem erro. O backend manda batimento a cada
-        // 15 s; sem nada por 35 s (ou uma tentativa que não termina), o canal é dado como caído.
         const armWatchdog = (owner: number) => {
             if (watchdog) clearTimeout(watchdog);
             watchdog = setTimeout(() => {
@@ -185,8 +174,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             timer = setTimeout(connect, CROWDED_RETRY_MS);
         };
 
-        // O canal só vale como aberto no primeiro sinal de vida: com a rede cheia o backend aceita a conexão
-        // e logo manda o erro, e a tela não pode piscar entre "ao vivo" e "rede cheia".
         const confirmOpen = () => {
             if (lostAt !== null) setReconnectedAt(Date.now());
             if (crowded && pollTimer) clearInterval(pollTimer);
@@ -255,8 +242,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
             }
         };
 
-        // Volta do segundo plano (ou toque em "Toque para recarregar"): o que aconteceu fora entra como
-        // "enquanto você estava fora", e a tela mostra na hora que está reconectando.
         const reconnectNow = () => {
             if (!mounted) return;
             clearTimers();
@@ -270,8 +255,6 @@ export function useMatchLive(matchId: string | undefined, onChange?: MatchLiveHa
 
         connect();
 
-        // Só o segundo plano de verdade derruba o canal: no iOS puxar a central de controle passa por
-        // "inactive" e o canal continua bom. Em segundo plano nada fica tentando conectar.
         let backgrounded = false;
         const appStateSubscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
             if (nextState === 'background') {

@@ -1,6 +1,5 @@
 const { withAppBuildGradle } = require('@expo/config-plugins');
 
-
 const CMAKE_OBJECT_PATH_MAX_ARG = '-DCMAKE_OBJECT_PATH_MAX=4096';
 
 module.exports = function withCmakeObjectPathMax(config) {
@@ -14,7 +13,7 @@ module.exports = function withCmakeObjectPathMax(config) {
         let contents = config.modResults.contents;
 
         if (contents.includes(CMAKE_OBJECT_PATH_MAX_ARG)) {
-            return config; // já aplicado (plugin é idempotente entre prebuilds)
+            return config;
         }
 
         const defaultConfigRegex = /defaultConfig\s*\{/;

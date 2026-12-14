@@ -11,7 +11,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { colors, motion, radius } from '@/theme';
 
-// Um único pulso por tela: todos os blocos respiram juntos, como uma superfície só.
 const PulseContext = createContext<SharedValue<number> | null>(null);
 
 function Group({ children }: { children: ReactNode }) {
@@ -40,12 +39,10 @@ function Shape({ width, height, borderRadius, color }: { width?: DimensionValue;
     return <Animated.View style={[{ width, height, borderRadius, backgroundColor: color }, animatedStyle]} />;
 }
 
-// Linha de texto: barra arredondada (#1c1f1d).
 function Bar({ width, height = 12 }: { width: DimensionValue; height?: number }) {
     return <Shape width={width} height={height} borderRadius={height / 2} color={colors.skeleton} />;
 }
 
-// Card: bloco na cor da superfície (#171a18), raio de card.
 function Block({ width = '100%', height, borderRadius = radius.card }: { width?: DimensionValue; height: number; borderRadius?: number }) {
     return <Shape width={width} height={height} borderRadius={borderRadius} color={colors.surface} />;
 }

@@ -21,11 +21,9 @@ function summary(total: number, firstDate: string | null, finishedAt: string | n
     return `${games} em ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`;
 }
 
-// FINISHED: os campeões saem das finais encerradas (público). A retrospectiva é a porta do Fluxo 9.
 export function FinishedSection({ season }: { season: SeasonSummary }) {
     const stats = useSeasonMatchStats(season.season_id);
     const finals = useSeasonFinals(season.season_id);
-    // O filtro por tipo é recente no backend: conferir aqui evita mostrar jogo que não é final.
     const champions = finals.data?.filter((match) => match.match_type === 'FINAL' && match.winner_id);
     const year = season.year;
 
@@ -52,7 +50,6 @@ export function FinishedSection({ season }: { season: SeasonSummary }) {
                     </View>
                 </Skeleton.Group>
             )}
-            {/* A retrospectiva é do Fluxo 9; por enquanto o card leva para Você. */}
             <Card padding="none" style={styles.retro} onPress={() => router.navigate('/you' as never)} accessibilityLabel={`Retrospectiva ${year}`}>
                 <View style={styles.retroText}>
                     <Text variant="bodyStrong">Retrospectiva {year}</Text>

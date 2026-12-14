@@ -1,4 +1,3 @@
-
 import type { MatchListFilters } from '@/types/match-list';
 import type { SeasonListFilters } from '@/types/season';
 import type { TeamListFilters } from '@/types/team';
@@ -38,10 +37,8 @@ export const queryKeys = {
         all: ['matches'] as const,
         lists: () => ['matches', 'list'] as const,
         list: (filters?: MatchListFilters) => ['matches', 'list', filters ?? {}] as const,
-        // Lista simples (não infinita): fica fora de lists() para o realtime não confundir os formatos.
         ranges: () => ['matches', 'range'] as const,
         range: (filters: MatchListFilters) => ['matches', 'range', filters] as const,
-        // Fora de 'range' de propósito: o realtime remenda tudo sob 'range' como lista de jogos.
         next: (filters: MatchListFilters) => ['matches', 'next', filters] as const,
         stats: (seasonId: string) => ['matches', 'stats', seasonId] as const,
         detail: (matchId: string) => ['matches', 'detail', matchId] as const,

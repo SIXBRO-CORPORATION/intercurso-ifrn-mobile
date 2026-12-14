@@ -12,7 +12,6 @@ type ToastProps = {
     message: string;
     tone: ToastTone;
     action?: { label: string; onPress: () => void };
-    // Barra que esvazia: mostra quanto tempo ainda resta para desfazer.
     countdownMs?: number;
 };
 

@@ -5,7 +5,6 @@ import { spacing } from '@/theme';
 type DayHeadingProps = {
     title: string;
     subtitle: string;
-    // Telas de status da temporada usam subtítulo maior e mais espaço (Inscrições, Fim de temporada).
     tone?: 'day' | 'status';
 };
 

@@ -55,8 +55,11 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 2. **`app/` é fino:** a rota só importa a tela de `features/<domínio>/screens/` e repassa params.
 3. **`components/` não importa `hooks/`, `services/` nem `features/`.** Primitivo recebe props, não busca dado.
 4. **Feature → feature só pelo `index.ts`** da outra. Peça sem domínio usada por 3+ features sobe para `components/ui`.
-5. **Variantes por prop tipada** (`variant: 'primary' | 'secondary'`); compound (`Sheet.Header`) quando as partes variam.
-6. **Um componente por arquivo**, kebab-case, export nomeado, `StyleSheet.create` no fim, ~200 linhas no máximo.
+5. **Variantes por prop tipada** (`variant: 'primary' | 'secondary'`); compound (`Sheet.Header`) quando as partes variam,
+   cada parte no seu arquivo e o arquivo do compound só junta as partes.
+6. **Um componente por arquivo, sem exceção.** Nunca mais de uma função de renderização (que devolve JSX) no mesmo arquivo:
+   subcomponente, peça interna ou helper de render (`const row = () => <…/>`) é outro componente e vai para outro arquivo.
+   Callback inline de `map` ou de prop não conta. Kebab-case, export nomeado, `StyleSheet.create` no fim, ~200 linhas no máximo.
 7. **Estilo só com tokens de `@/theme`** (sem hex, sem número mágico). Texto com `Text` de `components/ui`.
 
 ### Dados
@@ -74,10 +77,12 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 
 ### Código e processo
 17. `any` proibido. Imports com `@/…`. 4 espaços, aspas simples.
-18. UI, erros e comentários em pt-BR; identificadores, arquivos e commits em inglês. Comentário explica o porquê.
-19. Branch `feat/*`, `fix/*`, `refactor/*`, `chore/*`; PR por fluxo. Nunca commitar em `main`.
-20. **Antes de entregar:** `npx tsc --noEmit`. Não há lint nem testes no mobile; relate o que rodou. Quem testa no emulador é o usuário: entregue a lista do que olhar.
-21. Mudou rota, camada, auth, tema ou realtime: atualize este arquivo ou o design no mesmo commit.
+18. UI e erros em pt-BR; identificadores, arquivos e commits em inglês.
+19. **Sem comentários no código** (nem `//`, nem `/* */`, nem `{/* */}` no JSX, nem em arquivo gerado). O código se explica
+    pelos nomes; o porquê vai na mensagem do commit, no PR ou nos docs (`docs/`, este arquivo).
+20. Branch `feat/*`, `fix/*`, `refactor/*`, `chore/*`; PR por fluxo. Nunca commitar em `main`.
+21. **Antes de entregar:** `npx tsc --noEmit`. Não há lint nem testes no mobile; relate o que rodou. Quem testa no emulador é o usuário: entregue a lista do que olhar.
+22. Mudou rota, camada, auth, tema ou realtime: atualize este arquivo ou o design no mesmo commit.
 
 ---
 

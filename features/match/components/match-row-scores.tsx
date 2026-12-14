@@ -4,7 +4,6 @@ import { spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 import { isLoser } from '../match-labels';
 
-// Vôlei conta sets; o resto, o placar corrido.
 function displayScore(team: MatchListItemResponse['team1']): string {
     if (!team) return '';
     return String(team.sets_won ?? team.score);

@@ -13,15 +13,12 @@ import { MatchRowTeam } from './match-row-team';
 
 type MatchRowProps = {
     match: MatchListItemResponse;
-    // home: "Próximos" do Início (hora grande, contexto embaixo). games: lista do dia (placar à direita).
     layout: 'home' | 'games';
     divider?: boolean;
-    // Sem conexão: relógio parado e nada verde.
     offline?: boolean;
     onPress: OpenMatch;
 };
 
-// A linha é a origem da transformação: tocar faz ela crescer até virar a partida.
 export const MatchRow = memo(function MatchRow({ match, layout, divider = false, offline = false, onPress }: MatchRowProps) {
     const morphId = matchMorphId(match.match_id, layout);
     const team1 = match.team1 ?? null;

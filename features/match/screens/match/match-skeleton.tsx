@@ -6,7 +6,6 @@ const FACTS_HEIGHT = 104;
 const SECTION_BAR = { width: 80, height: 14 };
 const ROSTER_WIDTHS = [200, 170, 190];
 
-// Só local, formato e elencos esperam o GET: o topo veio junto com a linha tocada.
 export function MatchSkeleton() {
     return (
         <Skeleton.Group>

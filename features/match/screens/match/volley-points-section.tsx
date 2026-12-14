@@ -13,7 +13,6 @@ type VolleyPointsSectionProps = {
     flashId: string | null;
 };
 
-// 2.3 Lances do vôlei: o set em jogo ponto a ponto; sets fechados recolhidos, porque ponto a ponto vira ruído.
 export function VolleyPointsSection({ match, annulled, flashId }: VolleyPointsSectionProps) {
     const [opened, setOpened] = useState<ReadonlySet<number>>(new Set());
     const players = new Map([...match.team1_players, ...match.team2_players].map((player) => [player.user_id, player.name]));

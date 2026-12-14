@@ -7,7 +7,6 @@ import { TeamMark } from './team-mark';
 type LiveHeroTeamProps = {
     name: string | null;
     dimmed?: boolean;
-    // Embaixo do nome: sets vencidos no vôlei.
     footer?: ReactNode;
 };
 

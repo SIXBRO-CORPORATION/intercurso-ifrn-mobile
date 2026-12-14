@@ -18,7 +18,6 @@ type TabBarProps = {
     onSelect: (key: string) => void;
 };
 
-// Conteúdo da barra no protótipo: 84 de altura menos a área do indicador de gestos.
 export const TAB_BAR_CONTENT_HEIGHT = 54;
 
 export function TabBar({ items, activeKey, onSelect }: TabBarProps) {

@@ -8,7 +8,6 @@ import { SectionHeading } from './section-heading';
 const SKELETON_ROWS = 4;
 const SKELETON_ROW_HEIGHT = 46;
 
-// "5 a 10 atletas"; misto: "6 a 12, misto".
 function athletes(modality: ModalitySummaryResponse): string {
     const range = `${modality.min_members} a ${modality.max_members}`;
     return modality.gender_mode === 'MIXED' ? `${range}, misto` : `${range} atletas`;

@@ -5,7 +5,6 @@ import { colors, radius, spacing } from '@/theme';
 const PILL_HEIGHT = 28;
 const AXIS_WIDTH = 1;
 
-// Marco da linha do tempo ("2º tempo", "Intervalo, 1 x 1", "Fim de jogo"), sobre o eixo central.
 export function TimelineHeader({ label }: { label: string }) {
     return (
         <View style={styles.header}>

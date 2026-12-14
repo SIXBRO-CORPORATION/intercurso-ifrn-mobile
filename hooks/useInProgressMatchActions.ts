@@ -16,7 +16,6 @@ import {
 import { useToast } from '@/providers/ToastProvider';
 import type { MatchPublicResponse } from '@/types/match';
 import { friendlyErrorMessage } from '@/utils/api-error-message';
-// O sheet de encerrar é controlado pela tela; o hook só precisa abrir e fechar.
 type SheetControls = { present: () => void; dismiss: () => void };
 import { eventDeletionPreview } from '@/utils/match-events';
 

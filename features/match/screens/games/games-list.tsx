@@ -7,14 +7,12 @@ import type { OpenMatch } from '../../match-morph';
 
 type GamesListProps = {
     matches: MatchListItemResponse[];
-    // Só no dia de hoje a lista tem "Agora".
     showNow: boolean;
     offline: boolean;
     onOpenMatch: OpenMatch;
     onNowLayout: (y: number) => void;
 };
 
-// Ordem cronológica; "Agora" fica antes do primeiro jogo que ainda não começou.
 export function GamesList({ matches, showNow, offline, onOpenMatch, onNowLayout }: GamesListProps) {
     const nowIndex = showNow ? matches.findIndex((match) => match.status === 'SCHEDULED') : -1;
     const handleNowLayout = (event: LayoutChangeEvent) => onNowLayout(event.nativeEvent.layout.y);

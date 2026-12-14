@@ -12,7 +12,6 @@ type ButtonProps = {
     onPress: () => void;
     variant?: ButtonVariant;
     icon?: IconName;
-    // Em andamento: mantém a largura e troca o rótulo, para a pessoa saber que algo está acontecendo.
     pending?: boolean;
     pendingLabel?: string;
     disabled?: boolean;
@@ -26,7 +25,6 @@ const palette: Record<ButtonVariant, { bg: ColorToken; fg: ColorToken }> = {
     secondary: { bg: 'field', fg: 'text' },
     monitor: { bg: 'monitor', fg: 'onLight' },
     danger: { bg: 'dangerButton', fg: 'onDanger' },
-    // Agora não, Cancelar: sem fundo, para não competir com a ação principal.
     text: { bg: 'transparent', fg: 'textSoft' },
 };
 

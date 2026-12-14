@@ -5,7 +5,6 @@ import { TeamMark } from './team-mark';
 
 type MatchHeroTeamProps = {
     name: string | null;
-    // Quem venceu em branco e mais forte; quem perdeu em cinza. Sem troféu nem cor.
     outcome: 'won' | 'lost' | 'none';
 };
 

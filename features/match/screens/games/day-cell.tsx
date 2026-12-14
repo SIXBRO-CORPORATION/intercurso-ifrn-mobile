@@ -8,12 +8,10 @@ type DayCellProps = {
     day: DayKey;
     isToday: boolean;
     selected: boolean;
-    // undefined enquanto a semana carrega: sem ponto e sem apagar o número.
     hasGames: boolean | undefined;
     onSelect: (day: DayKey) => void;
 };
 
-// Pontinho embaixo do dia = tem jogo; dia sem jogo fica apagado, mas continua tocável.
 export const DayCell = memo(function DayCell({ day, isToday, selected, hasGames, onSelect }: DayCellProps) {
     const empty = hasGames === false;
     return (

@@ -4,7 +4,6 @@ const UPDATED_MS = 2000;
 
 export type ConnectionNotice = 'offline' | 'updated' | null;
 
-// Sem rede: "offline". Quando a rede volta ou a pessoa puxa para atualizar: "updated" por 2 s, depois nada.
 export function useConnectionNotice(offline: boolean, refreshedAt: number): ConnectionNotice {
     const [updated, setUpdated] = useState(false);
     const wasOffline = useRef(offline);

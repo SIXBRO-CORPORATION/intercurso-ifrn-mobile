@@ -1,5 +1,3 @@
-// Paleta do protótipo (aba DS conferida contra as telas; em conflito valem as telas) (regra 60-30-10). Verde = acontecendo agora; amarelo = modo monitor;
-// vermelho = cartão vermelho, erro e ação destrutiva. Token novo entra no DS primeiro.
 export const colors = {
     bg: '#0e100f',
     surface: '#171a18',
@@ -12,9 +10,7 @@ export const colors = {
     skeleton: '#1c1f1d',
     border: '#1f2321',
     divider: '#262a27',
-    // Separador entre linhas de lista (jogos, elencos, lances).
     hairline: '#1c201e',
-    // Separador dentro de card (local / formato da partida).
     cardDivider: '#222623',
     borderStrong: '#3a3f3c',
     handle: '#3a3f3c',
@@ -29,17 +25,13 @@ export const colors = {
     liveDim: '#2a3a31',
     liveTint: '#1f3a2a',
     liveDark: '#0b6e38',
-    // Halo do ponto "Ao vivo" e brilho do card quando sai gol.
     liveHalo: 'rgba(52,210,123,0.18)',
-    // Lance que acabou de chegar na linha do tempo: fundo da linha e do minuto.
     liveFlash: 'rgba(52,210,123,0.14)',
-    // O mesmo verde, transparente: ponto de partida da animação (interpolar de 'transparent' escurece).
     liveFlashClear: 'rgba(52,210,123,0)',
     liveFlashMinute: '#132b1e',
     monitor: '#f5c84b',
     monitorDim: '#2b2418',
     danger: '#ff453a',
-    // Cartão amarelo nos lances: mesma cor do monitor, mas é outro significado.
     cardYellow: '#f5c84b',
     dangerButton: '#c42b22',
     onDanger: '#ffffff',
@@ -58,8 +50,6 @@ export const colors = {
 
 export type ColorToken = keyof typeof colors;
 
-// Escudos dos cursos: tons escuros de mesma luminosidade, para nenhum curso chamar mais atenção.
-// Turma B usa a cor do curso; fora dos grupos o escudo é shieldNeutral.
 export const courseShields = {
     QU: '#2a3a31',
     ED: '#3d3024',

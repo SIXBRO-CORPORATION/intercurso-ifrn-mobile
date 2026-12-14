@@ -14,19 +14,16 @@ export function clamp01(value: number) {
     return Math.min(1, Math.max(0, value));
 }
 
-// Origem: some nos primeiros 35% da transformação.
 export function sourceOpacity(progress: number) {
     'worklet';
     return 1 - clamp01(progress / sourceOut);
 }
 
-// Casca (o retângulo que cresce): aparece enquanto a origem some, para as duas se cruzarem.
 export function shellOpacity(progress: number) {
     'worklet';
     return clamp01(progress / sourceOut);
 }
 
-// Destino: entra em 60% do tempo, depois de 30%, subindo 12 dp.
 export function contentOpacity(progress: number) {
     'worklet';
     return clamp01((progress - contentDelay) / contentIn);

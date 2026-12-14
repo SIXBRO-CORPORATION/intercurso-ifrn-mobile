@@ -5,7 +5,6 @@ import { colors, radius, sizes, spacing } from '@/theme';
 const WIFI_ICON = 18;
 const REFRESH_ICON = 20;
 
-// 2.x Reconexão falhou: depois de ~30 s sem canal. O toque tenta de novo na hora; sozinho, continua tentando.
 export function LiveFailedBanner({ onRetry }: { onRetry: () => void }) {
     return (
         <Pressable onPress={onRetry} accessibilityRole="button" style={styles.banner}>

@@ -11,7 +11,6 @@ type BadgeProps = {
     icon?: IconName;
 };
 
-// Status em cinza neutro por padrão; cor só quando o significado pede (ao vivo, modo monitor, erro).
 const palette: Record<BadgeTone, { bg: ColorToken; fg: ColorToken }> = {
     neutral: { bg: 'field', fg: 'textSoft' },
     live: { bg: 'liveTint', fg: 'live' },

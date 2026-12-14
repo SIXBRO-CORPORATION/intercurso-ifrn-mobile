@@ -15,6 +15,5 @@ export const spacing = {
     s32: 32,
     s40: 40,
     s44: 44,
-    // Margem lateral de toda tela no protótipo.
     screen: 20,
 } as const;

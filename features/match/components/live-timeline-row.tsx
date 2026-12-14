@@ -56,7 +56,6 @@ function EventGlyph({ event }: { event: LiveEvent }) {
     return <Icon name={icon} size={GOAL_ICON} color={event.annulled ? colors.textDisabled : colors.text} />;
 }
 
-// Um lance em duas colunas: o time da esquerda à esquerda do minuto, o da direita à direita.
 export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimelineRowProps) {
     const glow = useSharedValue(flash ? 1 : 0);
 
@@ -99,7 +98,6 @@ export function LiveTimelineRow({ event, side, flash, playerName }: LiveTimeline
             {side === 'left' ? text : <View style={styles.text} />}
             {side === 'left' ? glyph : empty}
             <View style={styles.minuteColumn}>
-                {/* Vôlei não tem relógio: no lugar do minuto, um ponto no eixo. */}
                 {event.event_type === 'POINT' ? (
                     <View style={styles.pointDot} />
                 ) : (

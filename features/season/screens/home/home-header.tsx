@@ -11,7 +11,6 @@ const NAME_BAR = { width: 110, height: 12 };
 const CAMPUS_BAR = { width: 70, height: 9 };
 
 type HomeHeaderProps = {
-    // null enquanto a temporada carrega: o logo já aparece, o nome vira skeleton.
     seasonName: string | null;
 };
 
@@ -19,7 +18,6 @@ export function HomeHeader({ seasonName }: HomeHeaderProps) {
     return (
         <View style={styles.header}>
             <View style={styles.brand}>
-                {/* Alvo do splash: o logo da abertura encolhe até aqui. */}
                 <MorphSource id="home-logo">
                     <Image source={LOGO_SOURCE} style={styles.logo} accessibilityIgnoresInvertColors />
                 </MorphSource>

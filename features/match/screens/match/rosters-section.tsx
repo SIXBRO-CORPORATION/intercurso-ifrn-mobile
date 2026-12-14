@@ -8,7 +8,6 @@ const TABS_HEIGHT = 36;
 const TABS_PADDING = 3;
 const CAPTAIN_ROLE = 'CAPTAIN';
 
-// Elencos sem matrícula (a resposta pública nem traz). Some quando um dos lados ainda é "A definir".
 export function RostersSection({ match }: { match: MatchPublicResponse }) {
     const [side, setSide] = useState<1 | 2>(1);
     if (!match.team1?.team_id || !match.team2?.team_id) return null;

@@ -8,7 +8,6 @@ import { isLoser, matchContext, matchPeriodMinute } from '../match-labels';
 import { playedAt, scheduledSubtitle } from '../match-day';
 import { MatchHeroTeam } from './match-hero-team';
 
-// O topo da partida só usa o que a linha da lista já tem: por isso aparece na hora, durante a transformação.
 export type MatchHeroData = Pick<
     MatchListItemResponse,
     | 'modality_name'
@@ -28,7 +27,6 @@ function teamScore(team: MatchHeroData['team1']): number {
     return team?.sets_won ?? team?.score ?? 0;
 }
 
-// offline: o placar é de antes da queda; relógio parado e nada verde.
 export function MatchHero({ match, offline = false }: { match: MatchHeroData; offline?: boolean }) {
     const finished = match.status === 'FINISHED';
     const live = match.status === 'IN_PROGRESS' && !offline;

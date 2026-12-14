@@ -14,7 +14,6 @@ type DayStripWeekProps = {
     onSelect: (day: DayKey) => void;
 };
 
-// Uma semana da faixa. A query é a mesma da lista do dia (mesma chave), então os pontinhos não custam outra ida.
 export const DayStripWeek = memo(function DayStripWeek({ seasonId, days, today, selected, width, onSelect }: DayStripWeekProps) {
     const { data } = useMatchesInRange({
         seasonId,

@@ -13,9 +13,7 @@ import { colors, motion } from '@/theme';
 import { contentOpacity, contentTranslate, lerp, rectAt, shellOpacity, type Rect } from './morph-geometry';
 
 type ExpandOptions = {
-    // Chamado quando a casca cobre a tela: é a hora de trocar de rota (sem animação do router).
     onExpanded: () => void;
-    // O que o app já sabe do destino (título, placar da linha tocada) aparece durante a transformação.
     renderPreview?: () => ReactNode;
     sourceRadius?: number;
 };
@@ -65,7 +63,6 @@ export function MorphProvider({ children }: { children: ReactNode }) {
 
     const animateTo = useCallback(
         (target: 0 | 1, done: () => void) => {
-            // Movimento reduzido: sem geometria, só um fade curto (spec 4.1). Never para o fade acontecer de fato.
             const reduceMotion = ReduceMotion.Never;
             progress.value = withTiming(target, { duration, easing: motion.easing.standard, reduceMotion }, (finished) => {
                 if (finished) runOnJS(done)();
@@ -87,10 +84,8 @@ export function MorphProvider({ children }: { children: ReactNode }) {
             await new Promise<void>((resolve) =>
                 animateTo(1, () => {
                     onExpanded();
-                    // Um quadro para a rota nova montar antes de a casca sumir.
                     setTimeout(() => {
                         setOverlay(null);
-                        // A origem fica na tela de trás; ela volta a aparecer para o "voltar" encontrar algo.
                         activeId.value = null;
                         progress.value = 0;
                         resolve();
@@ -103,7 +98,6 @@ export function MorphProvider({ children }: { children: ReactNode }) {
 
     const collapse = useCallback(
         async (id: string, onCollapsed?: () => void) => {
-            // Sem a origem na tela (saiu da lista, trocou o dia), a casca some no lugar: um fade, nunca um ponto errado.
             const from = (await measure(id)) ?? screenRect();
             onCollapsed?.();
             activeId.value = id;

@@ -7,7 +7,6 @@ import { MatchSkeleton } from './match-skeleton';
 
 const noop = () => undefined;
 
-// O que aparece dentro da casca durante a transformação: igual ao primeiro quadro da tela da partida.
 export function MatchPreview({ match }: { match: MatchHeroData }) {
     const insets = useSafeAreaInsets();
     return (

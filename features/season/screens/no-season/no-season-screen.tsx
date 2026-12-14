@@ -5,7 +5,6 @@ import { LOGO_ASPECT, LOGO_SOURCE } from '../../constants';
 
 const LOGO_HEIGHT = 72;
 
-// Sem abas: não há nada para navegar até a próxima temporada abrir.
 export function NoSeasonScreen() {
     return (
         <View style={styles.screen}>

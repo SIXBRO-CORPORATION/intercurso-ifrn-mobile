@@ -7,7 +7,6 @@ import { TAB_BAR_CONTENT_HEIGHT } from './tab-bar';
 type ScreenProps = {
     children: ReactNode;
     scroll?: boolean;
-    // Telas dentro das abas reservam o espaço da barra para o último item não ficar escondido.
     withTabBar?: boolean;
     refreshControl?: React.ReactElement<RefreshControlProps>;
     footer?: ReactNode;

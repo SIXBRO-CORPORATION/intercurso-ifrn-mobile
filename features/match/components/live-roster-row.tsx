@@ -16,7 +16,6 @@ type LiveRosterRowProps = {
     divider: boolean;
 };
 
-// Jogador com o que fez na partida ao lado do nome. Expulso continua na lista, em cinza.
 export function LiveRosterRow({ name, captain, stats, divider }: LiveRosterRowProps) {
     const expelled = stats?.expelled ?? false;
     return (

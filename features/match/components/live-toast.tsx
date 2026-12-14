@@ -9,15 +9,12 @@ import type { LiveToastData } from '../hooks/use-live-match';
 const TOAST_ICON = 18;
 const HIDDEN_OFFSET = -110;
 const ENTER_MS = 380;
-// No protótipo o aviso fica 4 dp abaixo da barra de status, por cima da barra da partida.
 const TOP_GAP = 4;
 const SHADOW_OPACITY = 0.4;
 const SHADOW_RADIUS = 24;
 const SHADOW_OFFSET = 8;
-// Acima do conteúdo rolável e do botão fixo de compartilhar.
 const TOAST_LAYER = 5;
 
-// Aviso da partida ao vivo: desce do topo (gol em verde, correção e reconexão em cinza).
 export function LiveToast({ data }: { data: LiveToastData | null }) {
     const insets = useSafeAreaInsets();
     const reducedMotion = useReducedMotion();

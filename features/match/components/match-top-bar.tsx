@@ -8,7 +8,6 @@ const SHARE_ICON = 22;
 type MatchTopBarProps = {
     onBack: () => void;
     onShare: () => void;
-    // Sino da partida ao vivo; some no apito final (não há mais o que avisar).
     onNotify?: () => void;
 };
 

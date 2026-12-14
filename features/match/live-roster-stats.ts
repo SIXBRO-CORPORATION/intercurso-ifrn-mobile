@@ -3,7 +3,6 @@ import type { LiveEvent } from './live-timeline';
 
 export type PlayerLiveStats = { goals: number; card: CardType | null; expelled: boolean };
 
-// Gols, último cartão e expulsão de cada jogador, sem os lances anulados.
 export function playerLiveStats(events: LiveEvent[]): Map<string, PlayerLiveStats> {
     const stats = new Map<string, PlayerLiveStats>();
     for (const event of events) {

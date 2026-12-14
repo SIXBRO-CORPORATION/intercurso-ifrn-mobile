@@ -7,7 +7,6 @@ type IconProps = {
     name: IconName;
     size?: number;
     color?: string;
-    // Preenchido = estado ativo (aba selecionada, item marcado), como o FILL 1 do protótipo.
     filled?: boolean;
 };
 

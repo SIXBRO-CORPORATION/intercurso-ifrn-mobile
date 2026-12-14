@@ -1,6 +1,5 @@
 import type { ModalityGenderMode, ScoreType } from './enums';
 
-
 export interface ModalityCreateRequest {
     name: string;
     min_members: number;

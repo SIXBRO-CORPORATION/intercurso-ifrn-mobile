@@ -9,7 +9,6 @@ interface GenderRuleSource {
     min_female_members?: number | null;
 }
 
-/** Faixa de integrantes ("3 por equipe" ou "3 a 5 por equipe"). Null quando os limites ainda não chegaram. */
 export function formatMembersRange(min?: number | null, max?: number | null): string | null {
     if (min == null || max == null) return null;
     return min === max ? `${min} por equipe` : `${min} a ${max} por equipe`;

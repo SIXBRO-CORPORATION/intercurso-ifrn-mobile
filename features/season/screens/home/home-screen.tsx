@@ -15,12 +15,10 @@ import { RestDaySection } from './rest-day-section';
 import { TodaySection } from './today-section';
 import { TodaySkeleton } from './today-skeleton';
 
-// 1.2 Início: o que está rolando hoje. Muda com o status da temporada.
 export function HomeScreen() {
     const seasonQuery = useActiveSeason();
     const season = seasonQuery.data;
     const inProgress = season?.status === 'IN_PROGRESS';
-    // Data do aparelho: "Hoje" e a data aparecem antes de qualquer resposta da rede.
     const today = useMemo(() => campusToday(), []);
 
     const todayQuery = useMatchesInRange({ seasonId: season?.season_id ?? '', ...dayRange(today) }, inProgress);
@@ -28,7 +26,6 @@ export function HomeScreen() {
     const openMatch = useOpenMatch();
     const { refreshControl, refreshedAt } = useQuietRefresh();
 
-    // Sem rede mas com dados na tela: mostra de quando são, e nada pode parecer ao vivo.
     const offline =
         (!!season && isNetworkError(seasonQuery.error)) || (!!todayQuery.data && isNetworkError(todayQuery.error));
     const notice = useConnectionNotice(offline, refreshedAt);

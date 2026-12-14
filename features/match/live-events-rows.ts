@@ -13,9 +13,6 @@ const SHOWN: ReadonlySet<EventType> = new Set<EventType>([
 ]);
 const PENALTY: ReadonlySet<EventType> = new Set<EventType>(['PENALTY_GOAL', 'PENALTY_MISS']);
 
-// Linha do tempo de jogo com gols, mais novo em cima: "Fim de jogo" no topo, um marco por tempo a partir do 2º
-// ("Pênaltis" na disputa) e "Intervalo, 1 x 1" onde o tempo anterior terminou.
-// O fim do último tempo não é intervalo: ali vem o apito final ou os pênaltis.
 export function timelineItems(events: LiveEvent[], finished: boolean, numPeriods: number): TimelineItem[] {
     const items: TimelineItem[] = [];
     if (finished) items.push({ kind: 'header', key: 'end', label: 'Fim de jogo' });

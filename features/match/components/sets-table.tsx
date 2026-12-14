@@ -11,7 +11,6 @@ type SetsTableProps = {
     team1Id: string | undefined;
     team1Initials: string;
     team2Initials: string;
-    // Set em andamento, em verde. Ausente quando o jogo acabou.
     current: { number: number; team1: number; team2: number } | null;
 };
 
@@ -31,7 +30,6 @@ function Row({ label, a, b, aWon, bWon, now }: { label: string; a: number; b: nu
     );
 }
 
-// Placar de cada set do vôlei, com o set em andamento por último.
 export function SetsTable({ sets, team1Id, team1Initials, team2Initials, current }: SetsTableProps) {
     return (
         <View style={styles.table}>

@@ -4,7 +4,6 @@ import { BackHandler } from 'react-native';
 import { useMorph } from '@/components/motion';
 import { matchOriginMorphId } from '../match-preview-store';
 
-// Voltar faz o caminho inverso: a tela encolhe até a linha que foi tocada; se ela saiu da lista, só some.
 export function useCloseMatch(matchId: string) {
     const { collapse } = useMorph();
     const closing = useRef(false);

@@ -6,7 +6,6 @@ import { queryKeys } from '@/utils/query-keys';
 
 const HIDDEN_SPINNER = [colors.transparent];
 
-// Puxar para atualizar sem spinner: a resposta é a faixa "Atualizado agora" (refreshedAt muda ao terminar).
 export function useQuietRefresh() {
     const queryClient = useQueryClient();
     const [refreshing, setRefreshing] = useState(false);
