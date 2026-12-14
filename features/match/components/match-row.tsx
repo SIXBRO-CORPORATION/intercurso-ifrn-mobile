@@ -7,7 +7,7 @@ import type { MatchListItemResponse } from '@/types/match-list';
 import { formatCampusTime } from '@/utils/campus-time';
 import { useLiveClock } from '../hooks/use-live-clock';
 import { isLoser, matchContext, matchMinute } from '../match-labels';
-import { matchMorphId } from '../match-morph';
+import { matchMorphId, type OpenMatch } from '../match-morph';
 import { MatchRowScores } from './match-row-scores';
 import { MatchRowTeam } from './match-row-team';
 
@@ -16,20 +16,23 @@ type MatchRowProps = {
     // home: "Próximos" do Início (hora grande, contexto embaixo). games: lista do dia (placar à direita).
     layout: 'home' | 'games';
     divider?: boolean;
-    onPress: (match: MatchListItemResponse) => void;
+    // Sem conexão: relógio parado e nada verde.
+    offline?: boolean;
+    onPress: OpenMatch;
 };
 
 // A linha é a origem da transformação: tocar faz ela crescer até virar a partida.
-export const MatchRow = memo(function MatchRow({ match, layout, divider = false, onPress }: MatchRowProps) {
+export const MatchRow = memo(function MatchRow({ match, layout, divider = false, offline = false, onPress }: MatchRowProps) {
+    const morphId = matchMorphId(match.match_id, layout);
     const team1 = match.team1 ?? null;
     const team2 = match.team2 ?? null;
     const showScores = layout === 'games' && match.status !== 'SCHEDULED';
     const caption = layout === 'home' ? [matchContext(match), match.location].filter(Boolean).join(' · ') : null;
 
     return (
-        <MorphSource id={matchMorphId(match.match_id)}>
+        <MorphSource id={morphId}>
             <Pressable
-                onPress={() => onPress(match)}
+                onPress={() => onPress(match, morphId)}
                 haptic="none"
                 accessibilityRole="button"
                 accessibilityLabel={`${team1?.name ?? 'A definir'} contra ${team2?.name ?? 'A definir'}`}
@@ -41,7 +44,7 @@ export const MatchRow = memo(function MatchRow({ match, layout, divider = false,
                             {match.scheduled_date ? formatCampusTime(match.scheduled_date) : '--:--'}
                         </Text>
                     ) : (
-                        <GamesTime match={match} />
+                        <GamesTime match={match} offline={offline} />
                     )}
                 </View>
                 <View style={[styles.teams, layout === 'home' ? styles.teamsHome : styles.teamsGames]}>
@@ -53,14 +56,14 @@ export const MatchRow = memo(function MatchRow({ match, layout, divider = false,
                         </Text>
                     ) : null}
                 </View>
-                {showScores && <MatchRowScores match={match} />}
+                {showScores && <MatchRowScores match={match} offline={offline} />}
             </Pressable>
         </MorphSource>
     );
 });
 
-function GamesTime({ match }: { match: MatchListItemResponse }) {
-    const clock = useLiveClock(match.clock_seconds, match.status === 'IN_PROGRESS' && match.clock_running);
+function GamesTime({ match, offline }: { match: MatchListItemResponse; offline: boolean }) {
+    const clock = useLiveClock(match.clock_seconds, !offline && match.status === 'IN_PROGRESS' && match.clock_running);
     const label =
         match.status === 'FINISHED'
             ? 'Fim'
@@ -69,7 +72,7 @@ function GamesTime({ match }: { match: MatchListItemResponse }) {
               : match.scheduled_date
                 ? formatCampusTime(match.scheduled_date)
                 : '--:--';
-    const color = match.status === 'FINISHED' ? 'textFaint' : match.status === 'IN_PROGRESS' ? 'live' : 'text';
+    const color = match.status === 'FINISHED' ? 'textFaint' : match.status === 'IN_PROGRESS' ? (offline ? 'textMuted' : 'live') : 'text';
 
     return (
         <>

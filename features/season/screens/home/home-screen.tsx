@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { Screen } from '@/components/ui';
+import { EmptyState, Screen } from '@/components/ui';
 import { OfflineBanner, useConnectionNotice, useOpenMatch } from '@/features/match';
 import { useMatchesInRange } from '@/hooks/useMatches';
 import { useSeasonLive } from '@/hooks/useRealtime';
 import { useActiveSeason } from '@/hooks/useSeasons';
-import { isNetworkError } from '@/utils/api-error-message';
+import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
 import { campusToday, dayRange, formatLongDay } from '@/utils/campus-calendar';
 import { useQuietRefresh } from '../../hooks/use-quiet-refresh';
 import { DayHeading } from './day-heading';
@@ -43,7 +43,17 @@ export function HomeScreen() {
         <Screen refreshControl={refreshControl}>
             <HomeHeader seasonName={season?.name ?? null} />
             <OfflineBanner notice={notice} updatedAt={inProgress ? todayQuery.dataUpdatedAt : seasonQuery.dataUpdatedAt} />
-            {!season || (inProgress && !matches) ? (
+            {inProgress && !matches && todayQuery.error ? (
+                <>
+                    <DayHeading title="Hoje" subtitle={formatLongDay(today)} />
+                    <EmptyState
+                        icon="wifi_off"
+                        title="Não deu para carregar os jogos de hoje"
+                        message={friendlyErrorMessage(todayQuery.error, 'Tente de novo em instantes.')}
+                        action={{ label: 'Tentar de novo', onPress: () => todayQuery.refetch() }}
+                    />
+                </>
+            ) : !season || (inProgress && !matches) ? (
                 <>
                     <DayHeading title="Hoje" subtitle={formatLongDay(today)} />
                     <TodaySkeleton />

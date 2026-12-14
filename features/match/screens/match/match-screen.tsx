@@ -4,7 +4,7 @@ import { Button, EmptyState, Screen } from '@/components/ui';
 import { useMatchDetails } from '@/hooks/useMatches';
 import { useMatchLive } from '@/hooks/useRealtime';
 import { sizes, spacing } from '@/theme';
-import { friendlyErrorMessage } from '@/utils/api-error-message';
+import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
 import { MatchHero, type MatchHeroData } from '../../components/match-hero';
 import { MatchTopBar } from '../../components/match-top-bar';
 import { useCloseMatch } from '../../hooks/use-close-match';
@@ -20,12 +20,13 @@ export function MatchScreen({ matchId }: { matchId: string }) {
     const { data: match, error, refetch } = useMatchDetails(matchId);
     useMatchLive(match?.status === 'IN_PROGRESS' ? matchId : undefined);
     const close = useCloseMatch(matchId);
+    const offline = !!match && isNetworkError(error);
     const preview = matchPreview(matchId);
     // A resposta da partida não traz o grupo; ele continua vindo da linha.
     const hero: MatchHeroData | undefined = match ? { ...preview, ...match, group_name: preview?.group_name } : preview;
 
     const share = () => {
-        if (hero) Share.share({ message: matchShareText(hero) });
+        if (hero) Share.share({ message: matchShareText(hero) }).catch(() => undefined);
     };
     // "Me avise" e "Compartilhar resultado" são dos Fluxos 3/8 e 9; até lá, levam para Você.
     const later = () => router.navigate('/you' as never);
@@ -33,7 +34,7 @@ export function MatchScreen({ matchId }: { matchId: string }) {
     return (
         <Screen withTabBar={false} footer={match?.status === 'FINISHED' ? <ShareFooter onPress={share} /> : undefined}>
             <MatchTopBar onBack={close} onShare={share} />
-            {hero ? <MatchHero match={hero} /> : null}
+            {hero ? <MatchHero match={hero} offline={offline} /> : null}
             {match ? (
                 <>
                     {match.status !== 'FINISHED' && <MatchFacts match={match} />}

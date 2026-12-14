@@ -40,7 +40,7 @@ export function MorphProvider({ children }: { children: ReactNode }) {
     const activeId = useSharedValue<string | null>(null);
     const progress = useSharedValue(0);
     const [overlay, setOverlay] = useState<OverlayState>(null);
-    const lastRect = useRef(new Map<string, Rect>());
+    const screenRect = useCallback(() => ({ x: 0, y: 0, width: window.width, height: window.height }), [window.width, window.height]);
 
     const register = useCallback((id: string, ref: RefObject<View | null>) => {
         sources.current.set(id, ref);
@@ -55,9 +55,7 @@ export function MorphProvider({ children }: { children: ReactNode }) {
                 const node = sources.current.get(id)?.current;
                 if (!node) return resolve(null);
                 node.measureInWindow((x, y, width, height) => {
-                    const rect = width > 0 ? { x, y, width, height } : null;
-                    if (rect) lastRect.current.set(id, rect);
-                    resolve(rect);
+                    resolve(width > 0 ? { x, y, width, height } : null);
                 });
             }),
         []
@@ -105,13 +103,9 @@ export function MorphProvider({ children }: { children: ReactNode }) {
 
     const collapse = useCallback(
         async (id: string, onCollapsed?: () => void) => {
-            const from = (await measure(id)) ?? lastRect.current.get(id);
+            // Sem a origem na tela (saiu da lista, trocou o dia), a casca some no lugar: um fade, nunca um ponto errado.
+            const from = (await measure(id)) ?? screenRect();
             onCollapsed?.();
-            if (!from) {
-                activeId.value = null;
-                progress.value = 0;
-                return;
-            }
             activeId.value = id;
             progress.value = 1;
             setOverlay({ from, sourceRadius: 0 });
@@ -123,7 +117,7 @@ export function MorphProvider({ children }: { children: ReactNode }) {
                 })
             );
         },
-        [activeId, animateTo, measure, progress]
+        [activeId, animateTo, measure, progress, screenRect]
     );
 
     const value = useMemo(

@@ -233,7 +233,7 @@ export function useMatchesInRange(filters: MatchListFilters, enabled = true) {
 export function useNextMatch(seasonId: string | undefined, after: string, modalityId?: string, enabled = true) {
     const filters: MatchListFilters = { seasonId: seasonId ?? '', dateFrom: after, modalityId };
     return useQuery({
-        queryKey: queryKeys.matches.range({ ...filters, status: 'SCHEDULED' }),
+        queryKey: queryKeys.matches.next(filters),
         queryFn: async ({ signal }) =>
             (await matchService.listMatches({ ...filters, status: 'SCHEDULED' }, 1, 1, signal)).items[0] ?? null,
         enabled: enabled && !!seasonId,
@@ -248,7 +248,7 @@ export function useSeasonFinals(seasonId: string | undefined) {
 export function useSeasonMatchStats(seasonId: string | undefined) {
     const filters: MatchListFilters = { seasonId: seasonId ?? '', status: 'FINISHED' };
     return useQuery({
-        queryKey: [...queryKeys.matches.range(filters), 'stats'] as const,
+        queryKey: queryKeys.matches.stats(seasonId ?? ''),
         queryFn: async ({ signal }) => {
             const page = await matchService.listMatches(filters, 1, 1, signal);
             return { total: page.total, firstDate: page.items[0]?.scheduled_date ?? null };

@@ -10,8 +10,8 @@ function displayScore(team: MatchListItemResponse['team1']): string {
     return String(team.sets_won ?? team.score);
 }
 
-export function MatchRowScores({ match }: { match: MatchListItemResponse }) {
-    const live = match.status === 'IN_PROGRESS';
+export function MatchRowScores({ match, offline = false }: { match: MatchListItemResponse; offline?: boolean }) {
+    const live = match.status === 'IN_PROGRESS' && !offline;
     const colorOf = (teamId: string | undefined) =>
         live ? 'live' : isLoser(match.winner_id, teamId) ? 'textMuted' : 'text';
 

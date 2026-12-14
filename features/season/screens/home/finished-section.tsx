@@ -45,7 +45,7 @@ export function FinishedSection({ season }: { season: SeasonSummary }) {
                         ))}
                     </>
                 )
-            ) : (
+            ) : finals.error ? null : (
                 <Skeleton.Group>
                     <View style={styles.skeleton}>
                         <Skeleton.Block height={CHAMPIONS_SKELETON_HEIGHT} />

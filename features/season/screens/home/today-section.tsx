@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { LiveMatchCard, MatchRow } from '@/features/match';
+import { LiveMatchCard, MatchRow, type OpenMatch } from '@/features/match';
 import { spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 import { SectionHeading } from './section-heading';
@@ -9,7 +9,7 @@ type TodaySectionProps = {
     live: MatchListItemResponse[];
     upcoming: MatchListItemResponse[];
     offline: boolean;
-    onOpenMatch: (match: MatchListItemResponse) => void;
+    onOpenMatch: OpenMatch;
 };
 
 // Temporada em andamento, dia com jogos: o que está rolando agora e o que vem depois.

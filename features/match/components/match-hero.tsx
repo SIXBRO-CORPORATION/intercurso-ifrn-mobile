@@ -28,9 +28,10 @@ function teamScore(team: MatchHeroData['team1']): number {
     return team?.sets_won ?? team?.score ?? 0;
 }
 
-export function MatchHero({ match }: { match: MatchHeroData }) {
+// offline: o placar é de antes da queda; relógio parado e nada verde.
+export function MatchHero({ match, offline = false }: { match: MatchHeroData; offline?: boolean }) {
     const finished = match.status === 'FINISHED';
-    const live = match.status === 'IN_PROGRESS';
+    const live = match.status === 'IN_PROGRESS' && !offline;
     const clock = useLiveClock(match.clock_seconds, live && match.clock_running);
     const team1 = match.team1 ?? null;
     const team2 = match.team2 ?? null;
@@ -64,7 +65,7 @@ export function MatchHero({ match }: { match: MatchHeroData }) {
                         </Text>
                     )}
                     <Text variant="subtitle" color={live ? 'live' : 'textMuted'} tabular>
-                        {live
+                        {match.status === 'IN_PROGRESS'
                             ? matchPeriodMinute(match.current_period, clock)
                             : finished
                               ? 'Encerrada'

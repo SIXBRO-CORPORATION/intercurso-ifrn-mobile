@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Button, Card, Skeleton, Text } from '@/components/ui';
-import { MatchRow } from '@/features/match';
+import { MatchRow, type OpenMatch } from '@/features/match';
 import { useMatchesInRange, useNextMatch } from '@/hooks/useMatches';
 import { spacing } from '@/theme';
-import type { MatchListItemResponse } from '@/types/match-list';
 import { addDays, campusDayKey, dayRange, formatShortDay, weekdayLong, type DayKey } from '@/utils/campus-calendar';
 import { SectionHeading } from './section-heading';
 
@@ -16,7 +15,7 @@ type RestDaySectionProps = {
     today: DayKey;
     // O dia teve jogos, mas todos já acabaram: não é descanso, é fim de expediente.
     playedToday: boolean;
-    onOpenMatch: (match: MatchListItemResponse) => void;
+    onOpenMatch: OpenMatch;
 };
 
 // O Início nunca fica vazio de verdade: puxa o próximo dia com jogos, com os primeiros horários.
@@ -37,7 +36,7 @@ export function RestDaySection({ seasonId, today, playedToday, onOpenMatch }: Re
             <Card padding="none" style={styles.card}>
                 <Text variant="section">{playedToday ? 'Jogos de hoje encerrados' : 'Dia de descanso'}</Text>
                 <Text variant="callout" color="textMuted">
-                    {next.isPending ? ' ' : comeback}
+                    {next.isPending || next.isError ? ' ' : comeback}
                 </Text>
             </Card>
             {nextDay && (

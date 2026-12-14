@@ -41,6 +41,9 @@ export const queryKeys = {
         // Lista simples (não infinita): fica fora de lists() para o realtime não confundir os formatos.
         ranges: () => ['matches', 'range'] as const,
         range: (filters: MatchListFilters) => ['matches', 'range', filters] as const,
+        // Fora de 'range' de propósito: o realtime remenda tudo sob 'range' como lista de jogos.
+        next: (filters: MatchListFilters) => ['matches', 'next', filters] as const,
+        stats: (seasonId: string) => ['matches', 'stats', seasonId] as const,
         detail: (matchId: string) => ['matches', 'detail', matchId] as const,
     },
 } as const;

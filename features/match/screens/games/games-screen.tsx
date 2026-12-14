@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState, TAB_BAR_CONTENT_HEIGHT, Text } from '@/components/ui';
@@ -7,7 +8,7 @@ import { useMatchesInRange, useNextMatch } from '@/hooks/useMatches';
 import { useModalities } from '@/hooks/useModalities';
 import { useActiveSeason } from '@/hooks/useSeasons';
 import { colors, spacing } from '@/theme';
-import { friendlyErrorMessage } from '@/utils/api-error-message';
+import { friendlyErrorMessage, isNetworkError } from '@/utils/api-error-message';
 import { addDays, campusDayKey, campusToday, dayRange, type DayKey } from '@/utils/campus-calendar';
 import { useOpenMatch } from '../../hooks/use-open-match';
 import { DayStrip } from './day-strip';
@@ -18,6 +19,7 @@ import { weekDays, weekIndexOf } from './games-week';
 import { ModalityChips } from './modality-chips';
 import { useDaySwipe } from './use-day-swipe';
 
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 // Quanto de lista fica acima de "Agora" ao abrir: dá para ver o que acabou de acontecer.
 const NOW_CONTEXT = 120;
 
@@ -26,14 +28,17 @@ export function GamesScreen({ initialDay }: { initialDay?: DayKey }) {
     const insets = useSafeAreaInsets();
     const seasonId = useActiveSeason().data?.season_id ?? '';
     const today = useMemo(() => campusToday(), []);
-    const [selected, setSelected] = useState<DayKey>(initialDay ?? today);
+    const [selected, setSelected] = useState<DayKey>(initialDay && DAY_KEY.test(initialDay) ? initialDay : today);
     // O filtro é lembrado entre os dias.
     const [modalityId, setModalityId] = useState<string | null>(null);
     const scrollRef = useRef<ScrollView>(null);
     const scrolledToNow = useRef(false);
 
+    // "Ver todos de <dia>" no Início: aplica e limpa o parâmetro, para o mesmo botão funcionar de novo.
     useEffect(() => {
-        if (initialDay) setSelected(initialDay);
+        if (!initialDay) return;
+        if (DAY_KEY.test(initialDay)) setSelected(initialDay);
+        router.setParams({ day: undefined });
     }, [initialDay]);
 
     const modalities = useModalities(seasonId || undefined).data?.filter((modality) => modality.active) ?? [];
@@ -46,6 +51,7 @@ export function GamesScreen({ initialDay }: { initialDay?: DayKey }) {
             (modalityId === null || match.modality_id === modalityId)
     );
     const empty = matches?.length === 0;
+    const offline = !!week.data && isNetworkError(week.error);
     const next = useNextMatch(seasonId, dayRange(addDays(selected, 1)).dateFrom, modalityId ?? undefined, empty);
     const openMatch = useOpenMatch();
 
@@ -78,13 +84,13 @@ export function GamesScreen({ initialDay }: { initialDay?: DayKey }) {
                     showsVerticalScrollIndicator={false}
                 >
                     {matches && matches.length > 0 ? (
-                        <GamesList matches={matches} showNow={selected === today} onOpenMatch={openMatch} onNowLayout={scrollToNow} />
+                        <GamesList matches={matches} showNow={selected === today} offline={offline} onOpenMatch={openMatch} onNowLayout={scrollToNow} />
                     ) : empty ? (
                         <GamesEmpty
                             day={selected}
                             today={today}
                             modalityName={modalityName}
-                            next={next.isPending ? undefined : (next.data ?? null)}
+                            next={next.isPending || next.isError ? undefined : (next.data ?? null)}
                             onGoTo={setSelected}
                             onClearFilter={() => setModalityId(null)}
                         />

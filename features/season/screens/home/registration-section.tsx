@@ -55,7 +55,7 @@ export function RegistrationSection({ season }: { season: SeasonSummary }) {
                     label="Ler o regulamento"
                     icon="description"
                     variant="text"
-                    onPress={() => Linking.openURL(resolveDocumentUrl(season.rules_document as string))}
+                    onPress={() => Linking.openURL(resolveDocumentUrl(season.rules_document as string)).catch(() => undefined)}
                     style={open ? styles.rules : styles.cta}
                 />
             ) : null}

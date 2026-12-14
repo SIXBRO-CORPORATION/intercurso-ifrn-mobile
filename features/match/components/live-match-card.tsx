@@ -7,7 +7,7 @@ import { colors, motion, radius, sizes, spacing } from '@/theme';
 import type { MatchListItemResponse } from '@/types/match-list';
 import { useLiveClock } from '../hooks/use-live-clock';
 import { matchContext, matchPeriodMinute } from '../match-labels';
-import { matchMorphId } from '../match-morph';
+import { matchMorphId, type OpenMatch } from '../match-morph';
 import { LiveScore } from './live-score';
 import { TeamMark } from './team-mark';
 
@@ -17,10 +17,11 @@ type LiveMatchCardProps = {
     match: MatchListItemResponse;
     // Sem sinal nada pode parecer ao vivo: relógio vira "Pausado" e o verde sai.
     offline: boolean;
-    onPress: (match: MatchListItemResponse) => void;
+    onPress: OpenMatch;
 };
 
 export function LiveMatchCard({ match, offline, onPress }: LiveMatchCardProps) {
+    const morphId = matchMorphId(match.match_id, 'live');
     const clock = useLiveClock(match.clock_seconds, !offline && match.clock_running);
     const glow = useSharedValue(0);
 
@@ -34,8 +35,8 @@ export function LiveMatchCard({ match, offline, onPress }: LiveMatchCardProps) {
     const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
 
     return (
-        <MorphSource id={matchMorphId(match.match_id)} style={styles.source}>
-            <Pressable onPress={() => onPress(match)} haptic="none" accessibilityRole="button" style={styles.card}>
+        <MorphSource id={morphId} style={styles.source}>
+            <Pressable onPress={() => onPress(match, morphId)} haptic="none" accessibilityRole="button" style={styles.card}>
                 <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, glowStyle]} />
                 <View style={styles.header}>
                     <Text variant="caption" color="textMuted" numberOfLines={1} style={styles.context}>
