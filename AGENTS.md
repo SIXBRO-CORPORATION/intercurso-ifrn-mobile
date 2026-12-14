@@ -76,7 +76,7 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 17. `any` proibido. Imports com `@/…`. 4 espaços, aspas simples.
 18. UI, erros e comentários em pt-BR; identificadores, arquivos e commits em inglês. Comentário explica o porquê.
 19. Branch `feat/*`, `fix/*`, `refactor/*`, `chore/*`; PR por fluxo. Nunca commitar em `main`.
-20. **Antes de entregar:** `npx tsc --noEmit` + rodar no emulador. Não há lint nem testes no mobile; relate o que rodou.
+20. **Antes de entregar:** `npx tsc --noEmit`. Não há lint nem testes no mobile; relate o que rodou. Quem testa no emulador é o usuário: entregue a lista do que olhar.
 21. Mudou rota, camada, auth, tema ou realtime: atualize este arquivo ou o design no mesmo commit.
 
 ---
@@ -85,14 +85,16 @@ Leia o design antes de tocar em UI: [docs/superpowers/specs/2026-12-14-design-v2
 
 ```text
 app/                     rotas (expo-router), finas. _layout.tsx: providers, splash, push. +native-intent.ts: callback SUAP
+                         (tabs)/_layout.tsx envolve as abas no SeasonGate. match/[id].tsx: partida (sem animação do router; quem anima é o morph)
 features/<domínio>/      components/, screens/<tela>/ (tela + skeleton + seções), index.ts
+                         season: portão da temporada, sem temporada, sem conexão, Início. match: linha, card ao vivo, Jogos, Partida. shell: splash
 components/ui/           primitivos sem domínio (text, icon, button, hold-button, card, sheet, toast, skeleton, tab-bar…)
 components/motion/       morph (container transform), presence…
 theme/                   tokens (cor, tipo, espaço, raio, movimento, háptico)
 hooks/                   useAuth useSeasons useModalities useTeams useBrackets useMatches useInProgressMatchActions useRealtime useUsers usePushNotificationsSetting
 services/                auth season modality team bracket match user realtime notification (*.service.ts)
 types/                   api auth enums user season modality modality-list team bracket match match-list realtime
-utils/                   http-client storage query-keys permissions api-error-message sse-client team-invite team-gender-quota modality-gender campus-label campus-time remote-document
+utils/                   campus-calendar team-initials http-client storage query-keys permissions api-error-message sse-client team-invite team-gender-quota modality-gender campus-label campus-time remote-document
 ```
 
 | Assunto | Arquivo |
@@ -104,6 +106,8 @@ utils/                   http-client storage query-keys permissions api-error-me
 | Cota de gênero | `utils/team-gender-quota.ts`, `utils/modality-gender.ts` |
 | Ações da partida ao vivo | `hooks/useInProgressMatchActions.ts` |
 | SSE / realtime | `utils/sse-client.ts`, `hooks/useRealtime.ts` |
+| Dia do campus (`DayKey`), "em 1h 20" | `utils/campus-calendar.ts` |
+| Linha → partida (morph) | `features/match/match-morph.ts`, `hooks/use-open-match.tsx`, `hooks/use-close-match.ts` |
 
 ---
 
@@ -117,6 +121,8 @@ utils/                   http-client storage query-keys permissions api-error-me
 | `httpClient.get` | Sempre `skipToast`; toast de sucesso só em não-GET |
 | Multipart (PDF, foto) | Passa por XHR (`sendFormData`); não troque por `expo/fetch` |
 | `queryKeys.matches.list` | Query infinita atualizada por `setQueriesData` em `useRealtime`; mudar o formato quebra o realtime |
+| `queryKeys.matches.range` | Tudo sob `['matches','range']` tem que ser `MatchListItemResponse[]`: o realtime remenda como lista. Objeto único vai em `matches.next`/`matches.stats` |
+| Id do morph | `matchMorphId(id, superfície)`: Início e Jogos ficam montados juntos; o mesmo id nas duas faz a animação sair da aba escondida |
 | Navegação dinâmica | Fora dos tipos gerados: `router.push(\`/x/${id}\` as never)` |
 | Logout | Ainda não limpa o cache do React Query |
 

@@ -31,6 +31,7 @@ Decisões que não cabem como regra no `AGENTS.md`, ou que explicam o porquê de
 | 2026-12-14 | Um agente só; subagente para fluxos com backend pesado (7, M4, 9) depois que o contrato estiver fechado. Execução inline do plano ("Nativo"). |
 | 2026-12-14 | **As telas do protótipo são a fonte da verdade.** A aba `ds` resume os tokens; se divergir das telas, valem as telas. |
 | 2026-12-14 | O usuário troca de sessão para o contexto não crescer: este arquivo é a passagem. |
+| 2026-12-14 | "Deixa que eu testo": o Claude verifica só por código (tsc, testes do backend, revisão). Emulador, dev build e backend local são do usuário. |
 
 Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a próxima ação é do usuário, terminar com uma pergunta só.
 
@@ -38,19 +39,23 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 
 ## Onde paramos
 
-- **F0 (fundação):** pronta. PR [#1](https://github.com/SIXBRO-CORPORATION/intercurso-ifrn-mobile/pull/1),
-  `feat/v2-f0-foundation` → `refactor/design-v2`, aguardando a validação do usuário no emulador e o merge.
-- **Próximo:** fluxo 1, Descoberta (seção `t1` do protótipo). Começa por um plano (`superpowers:writing-plans`) a partir do design.
-  Branch `feat/v2-f1-discovery`, saindo de `refactor/design-v2` depois do merge da F0.
-- **Ordem restante:** 1–8, M5, M3, M4, M1, M2, M6, 9.
+- **F0 (fundação):** mergeada em `refactor/design-v2` (PR #1).
+- **Fluxo 1, Descoberta:** código pronto, aguardando o teste do usuário no `smallphone` e o merge.
+  - Mobile: `feat/v2-f1-discovery` → `refactor/design-v2`. Abertura (splash escuro + logo que voa para o Início), portão da temporada
+    (sem temporada, sem conexão), Início por status, Jogos, Partida com morph da linha.
+  - Backend: `feat/v2-f1-discovery` → `main`. `location` na partida (migração v21) e filtro `match_type` na lista pública.
+  - Para testar com dados é preciso backend com temporada: produção (`.env`) não tem nenhuma. Opção local: `compose.dev.yml` + `seeds/dev_seed.py`.
+  - O `android/` precisa de `npx expo prebuild --platform android` antes do dev build, para o splash novo entrar.
+- **Próximo:** fluxo 2 (seção `t2` do protótipo), plano primeiro.
+- **Ordem restante:** 2–8, M5, M3, M4, M1, M2, M6, 9.
 
 ## Fluxo de trabalho por fluxo
 
 1. Extraia só a `<section id="...">` do fluxo do protótipo (veja AGENTS.md, seção 1, item 4).
 2. Plano em `docs/superpowers/plans/`, aprovado pelo usuário.
 3. Implemente com todos os estados e um skeleton por tela; `+ BACK` vai para o backend, com testes, numa branch `feat/v2-<fluxo>`.
-4. `npx tsc --noEmit`, emulador, revisão final da branch por um revisor novo, uma rodada de correções.
-5. PR nos repos tocados; o usuário valida no `smallphone`; atualize este arquivo.
+4. `npx tsc --noEmit`, revisão final da branch por um revisor novo, uma rodada de correções.
+5. PR nos repos tocados; o usuário testa no `smallphone`; atualize este arquivo.
 
 ## Ambiente do emulador
 
@@ -66,7 +71,7 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
 
 ## Pendências
 
-- Splash ainda é o verde antigo (`app.json`): resolver no fluxo 1 (Abertura).
+- Ícone adaptativo do Android ainda é o verde antigo (`app.json`).
 - Log de 401 `ApiError` ao abrir o app deslogado: investigar.
 - Deep link com o app já aberto não navega no dev client (com o app fechado funciona): confirmar se é só do dev client.
 - Esqueletos ainda não vistos no aparelho.
@@ -78,3 +83,16 @@ Jeito de responder: em português, curto, com microrrespostas cuidadas. Quando a
   - aba ativa vazia ao trocar de papel;
   - números mágicos em toast, tab-bar, badge, notice, hold-button, activity-icon e list-row;
   - `app/+not-found.tsx` monta UI direto (deveria ser tela em `features/shell`).
+- Menores adiados da revisão do fluxo 1:
+  - Jogos sem próximo jogo mostra "Nenhum jogo marcado depois deste dia." (o plano pedia só o título);
+  - num dia passado vazio, "O próximo é…" pula dias com jogos já encerrados (filtro `SCHEDULED`);
+  - "AGORA" fica antes do primeiro jogo agendado (os ao vivo ficam acima): conferir com o protótipo;
+  - semana com mais de 100 jogos é cortada (`RANGE_PAGE_SIZE`);
+  - `today` é calculado uma vez: com o app aberto na virada do dia, "Hoje" fica velho;
+  - mais de um componente por arquivo em `match-row`, `games-empty` (`PillButton`) e `match-screen` (`ShareFooter`);
+  - números soltos (`paddingVertical: 1` no elenco, `opacity: 0.9`, `EMPTY_TOP`, `BANNER_HEIGHT`, `CAPTAIN_PADDING`);
+  - nome longo da temporada pode empurrar o botão de perfil no cabeçalho do Início;
+  - "Adversário sai da fase de grupos" também aparece quando a vaga vem de uma semifinal;
+  - `offline-screen` chama `onRetry` dentro do updater do estado (roda duas vezes no StrictMode);
+  - `types/match.ts` declara `team1`/`team2` como não nulos (o backend manda `null`);
+  - backend: teste do mapper só cobre a resposta de lista, não a pública.
